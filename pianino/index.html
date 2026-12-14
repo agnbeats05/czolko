@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Szkoła pianina</title>
+<meta name="claude:search" content="Interaktywna szkoła gry na pianinie w przeglądarce: lekcje podstaw, ćwiczenia czytania nut, skal i akordów, 100 utworów w pięciu poziomach trudności oraz tryb freestyle z podkładem. Gra się myszką, dotykiem, klawiaturą komputera lub klawiaturą MIDI, a klawisze do zagrania podświetlają się na wirtualnej klawiaturze.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16090f);--ink:light-dark(#1d1016,#f6eef1);--mut:light-dark(#6d5a62,#b9a3ad);
+--plum:#3d0f24;--plum2:light-dark(#f4e9ee,#2a0b19);--acc:#ffd23f;--hint:#3a86ff;--ok:#1fa971;--bad:#e5484d;--line:light-dark(#e6d9df,#3e2230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(28px,5vw,44px);font-weight:800}
+h2{font-size:clamp(22px,3.4vw,30px)}h3{font-size:19px}
+header{background:var(--plum);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:18px 16px 0}
+.top p{margin:0;color:#e9cdd9;flex:1 1 260px}
+nav{display:flex;gap:4px;overflow-x:auto;padding:14px 16px 0}
+nav button{flex:none;background:none;border:0;color:#e9cdd9;font:600 16px Inter,sans-serif;padding:12px 16px;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:24px 0 40px}
+section[hidden]{display:none}
+button,select,input{font:inherit;font-size:16px}
+.btn{background:var(--plum);color:#fff;border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.alt{background:var(--plum2);color:var(--ink)}
+.panel .btn.alt{background:var(--bg);border:1px solid var(--line)}
+.btn.y{background:var(--acc);color:#1d1016}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--hint);outline-offset:2px}
+select,input[type=number]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.card{background:var(--plum2);border-radius:14px;padding:16px;cursor:pointer;border:2px solid transparent;text-align:start;color:var(--ink);font:inherit}
+.card:hover{border-color:var(--plum)}
+.card small{color:var(--mut);display:block}
+.lvl{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--plum);color:#fff;margin-inline-end:6px}
+.done{color:var(--ok);font-weight:600}
+.muted{color:var(--mut)}
+.stars{color:#d9a400;letter-spacing:2px}
+/* keyboard */
+#dock{position:sticky;bottom:0;background:var(--plum);padding:10px 0 12px;z-index:5;box-shadow:0 -6px 20px #0003}
+#kbwrap{overflow-x:auto;padding:0 8px}
+#kb{position:relative;height:150px;margin:0 auto;user-select:none;touch-action:none}
+.k{position:absolute;top:0;border-radius:0 0 7px 7px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;font-size:12px;padding-bottom:6px;transition:background .06s}
+.k.w{background:#fff;border:1px solid #2a0a18;height:150px;color:#7a6570;z-index:1}
+.k.b{background:#160810;height:92px;z-index:2;color:#bbb;font-size:10px}
+.k.w.hint{background:#9cc2ff}.k.b.hint{background:#2a6be0}
+.k.w.sc{background:#fff2b8}.k.b.sc{background:#8a6d00}
+.k.w.root{background:#ffd23f}.k.b.root{background:#c79a00}
+.k.w.on{background:#ffb3c9!important}.k.b.on{background:#d2416e!important}
+.k.w.good{background:#9be3c4!important}.k.w.wrong,.k.b.wrong{background:#ff9a9d!important}
+#kbbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;color:#e9cdd9;font-size:14px;padding:0 12px 8px}
+#kbbar label{display:flex;gap:6px;align-items:center}
+#kbbar select{min-height:36px;background:#2a0b19;color:#fff;border-color:#6b2c48}
+/* staff */
+.staff{width:100%;height:190px;display:block;background:light-dark(#fff,#1f0d16);border:1px solid var(--line);border-radius:14px}
+.panel{background:var(--plum2);border-radius:16px;padding:18px;margin:14px 0}
+.big{font:800 clamp(40px,9vw,84px)/1 Sora,sans-serif;text-align:center;margin:10px 0}
+.fb{min-height:1.6em;font-weight:600;text-align:center}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.lesson{max-width:760px}
+.lesson p,.lesson li{max-width:70ch}
+.tabs2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs2 button[aria-pressed=true]{background:var(--plum);color:#fff}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);width:0}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px}
+.chip.on{background:var(--acc);color:#1d1016;border-color:var(--acc)}
+.prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:0 0 20px}
+.prog div{background:var(--plum2);border-radius:14px;padding:14px}
+.prog b{display:block;font:800 30px Sora,sans-serif}
+.path{display:grid;gap:8px;counter-reset:s}
+.path li{list-style:none;background:var(--plum2);border-radius:12px;padding:12px 14px}
+.path{padding:0}
+@media(max-width:600px){.top p,#kbinfo,#kbbar label:last-child{display:none}#kbbar{padding-bottom:6px}#kb,.k.w{height:118px!important}.k.b{height:72px}#dock{padding-top:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap top"><h1>Szkoła pianina</h1><p>Od pierwszego klawisza do własnych improwizacji: lekcje, ćwiczenia, 100 utworów i freestyle.</p></div>
+ <nav class="wrap" role="tablist" id="nav">
+  <button role="tab" data-v="start">Plan nauki</button>
+  <button role="tab" data-v="lekcje">Lekcje</button>
+  <button role="tab" data-v="cwiczenia">Ćwiczenia</button>
+  <button role="tab" data-v="utwory">Utwory</button>
+  <button role="tab" data-v="freestyle">Freestyle</button>
+ </nav>
+</header>
+<main class="wrap">
+ <section id="v-start"></section>
+ <section id="v-lekcje" hidden></section>
+ <section id="v-cwiczenia" hidden></section>
+ <section id="v-utwory" hidden></section>
+ <section id="v-freestyle" hidden></section>
+</main>
+<div id="dock">
+ <div id="kbbar">
+  <span id="kbinfo">Graj myszką, dotykiem, klawiaturą komputera (Z–M, Q–U) lub klawiaturą MIDI</span>
+  <label>Oktawy <select id="oct"><option>2</option><option selected>3</option><option>4</option></select></label>
+  <label>Nazwy <select id="lbl"><option value="pl">C D E…</option><option value="solf">do re mi…</option><option value="none">brak</option></select></label>
+  <label>Głośność <input id="vol" type="range" min="0" max="1" step="0.05" value="0.7"></label>
+ </div>
+ <div id="kbwrap"><div id="kb"></div></div>
+</div>
+<script src="audio.js"></script>
+<script src="songs.js"></script>
+<script src="songs2.js"></script>
+<script src="lessons.js"></script>
+<script src="app.js"></script>
+<script src="app2.js"></script>
+</body>
+</html>

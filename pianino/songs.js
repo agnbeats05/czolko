@@ -1,0 +1,48 @@
+// Utwory: poziom 1 (start) i 2 (łatwy). Melodie z domeny publicznej i oryginalne etiudy.
+// Zapis: nuta+oktawa:czas (w ćwierćnutach), R = pauza, A+C = dwie nuty naraz, "|" = kreska taktowa.
+// lh = akordy lewej ręki (symbol:czas), ln = lewa ręka zapisana nutami.
+const SONGS = [
+// ---------- POZIOM 1: pozycja pięciu palców ----------
+{t:'Pierwsze kroki',a:'etiuda',l:1,bpm:70,ts:4,rh:'C4 D E D | C:2 C:2 | E D C D | E:4 | C D E D | C:2 E:2 | D D C D | C:4',tip:'Kciuk prawej ręki (1) na C, palce 1-2-3 na C-D-E.'},
+{t:'Schody w górę i w dół',a:'etiuda',l:1,bpm:70,ts:4,rh:'C4 D E F | G:4 | G F E D | C:4 | C E D F | E G:3 | G E F D | C:4',tip:'Każdy palec ma swój klawisz: 1=C 2=D 3=E 4=F 5=G.'},
+{t:'Wlazł kotek na płotek',a:'polska ludowa',l:1,bpm:90,ts:2,rh:'G4 E | E:2 | F D | D:2 | C:.5 E:.5 G:1 | G:2 | G E | E:2 | F D | D:2 | C:.5 E:.5 C:1 | C:2',lh:'C:2 C:2 G:2 G:2 C:2 C:2 C:2 C:2 G:2 G:2 C:2 C:2'},
+{t:'Mary miała baranka',a:'amerykańska ludowa',l:1,bpm:100,ts:4,rh:'E4 D C D | E E E:2 | D D D:2 | E G G:2 | E D C D | E E E E | D D E D | C:4',lh:'C:4 C:4 G:4 C:4 C:4 C:4 G:4 C:4'},
+{t:'Gorące bułeczki',a:'angielska ludowa',l:1,bpm:90,ts:4,rh:'E4 D C:2 | E D C:2 | C:.5 C:.5 C:.5 C:.5 D:.5 D:.5 D:.5 D:.5 | E D C:2',tip:'Pierwsze ósemki: dwie nuty na jedno uderzenie.'},
+{t:'Mrugaj, gwiazdko',a:'francuska ludowa',l:1,bpm:90,ts:4,rh:'C4 C G G | A A G:2 | F F E E | D D C:2 | G G F F | E E D:2 | G G F F | E E D:2 | C C G G | A A G:2 | F F E E | D D C:2',lh:'C:4 F:2 C:2 F:2 C:2 G:2 C:2 C:2 G:2 C:2 G:2 C:2 G:2 C:2 G:2 C:4 F:2 C:2 F:2 C:2 G:2 C:2'},
+{t:'Oda do radości (prosto)',a:'L. van Beethoven',l:1,bpm:100,ts:4,rh:'E4 E F G | G F E D | C C D E | E:1.5 D:.5 D:2 | E E F G | G F E D | C C D E | D:1.5 C:.5 C:2',lh:'C:4 G:4 C:4 G:4 C:4 G:4 C:4 G:2 C:2'},
+{t:'Panie Janie',a:'francuska ludowa',l:1,bpm:100,ts:4,rh:'C4 D E C | C D E C | E F G:2 | E F G:2 | G:.5 A:.5 G:.5 F:.5 E C | G:.5 A:.5 G:.5 F:.5 E C | C G3 C4:2 | C G3 C4:2',lh:'C:4 C:4 C:4 C:4 C:4 C:4 C:4 C:4'},
+{t:'Przy blasku księżyca',a:'francuska ludowa',l:1,bpm:90,ts:4,rh:'C4 C C D | E:2 D:2 | C E D D | C:4 | C C C D | E:2 D:2 | C E D D | C:4',lh:'C:4 C:2 G:2 C:2 G:2 C:4 C:4 C:2 G:2 C:2 G:2 C:4'},
+{t:'Echo w górach',a:'etiuda',l:1,bpm:80,ts:4,rh:'C4 E G:2 | C E G:2 | G F E D | C:4 | D F A:2 | D F A:2 | G F E D | C:4',tip:'Gra „echo”: ta sama fraza powtórzona dwa razy.'},
+{t:'Starszy pan miał farmę',a:'amerykańska ludowa',l:1,bpm:110,ts:4,rh:'C4 C C G3 | A A G:2 | E4 E D D | C:3 G3 | C4 C C G3 | A A G:2 | E4 E D D | C:4',lh:'C:4 F:2 C:2 C:2 G:2 C:4 C:4 F:2 C:2 C:2 G:2 C:4'},
+{t:'Most londyński',a:'angielska ludowa',l:1,bpm:100,ts:4,rh:'G4:1.5 A:.5 G F | E F G:2 | D E F:2 | E F G:2 | G:1.5 A:.5 G F | E F G:2 | D:2 G:2 | E C:3',lh:'C:4 C:4 G:4 C:4 C:4 C:4 G:4 C:4'},
+{t:'Wiosłuj łódką',a:'angielska ludowa',l:1,bpm:70,ts:6,rh:'C4:1.5 C:1.5 | C:1 D:.5 E:1.5 | E:1 D:.5 E:1 F:.5 | G:3 | C5:.5 C:.5 C:.5 G4:.5 G:.5 G:.5 | E:.5 E:.5 E:.5 C:.5 C:.5 C:.5 | G:1 F:.5 E:1 D:.5 | C:3',tip:'Metrum 6/8 – kołysanie na „raz” i „dwa”.'},
+{t:'Marsz pięciu palców',a:'etiuda',l:1,bpm:100,ts:4,rh:'C4 E D F | E G F:2 | G E F D | E C D:2 | C E D F | E G F:2 | G F E D | C:4'},
+{t:'Gdy święci maszerują',a:'amerykańska tradycyjna',l:1,bpm:120,ts:4,rh:'R C4 E F | G:4 | R C E F | G:4 | R C E F | G:2 E:2 | C:2 E:2 | D:4 | R E E D | C:3 C | E G G F | F:3 E | F G:2 E:2 | C:2 D:2 | C:4',lh:'C:4 C:4 C:4 C:4 C:4 C:4 C:4 G:4 G:4 C:4 C:4 F:4 C:2 G:2 C:4 C:4'},
+{t:'Jankes Dudel',a:'amerykańska tradycyjna',l:1,bpm:110,ts:4,rh:'C4 C D E | C E D G3 | C4 C D E | C:2 B3:2 | C4 C D E | F E D C | B3 G A B | C4:2 C:2',lh:'C:4 G:4 C:4 G:4 C:4 F:4 G:4 C:4'},
+{t:'Dzwoneczki',a:'J. Pierpont',l:1,bpm:120,ts:4,rh:'E4 E E:2 | E E E:2 | E G C:1.5 D:.5 | E:4 | F F F:1.5 F:.5 | F E E E:.5 E:.5 | E D D E | D:2 G:2',lh:'C:4 C:4 C:4 C:4 F:4 C:4 G:4 G:4'},
+{t:'Lewa ręka: pierwsze kroki',a:'etiuda',l:1,bpm:70,ts:4,rh:'C3 D E D | C:2 C:2 | G F E F | G:4 | C D E F | G F E D | C E D B2 | C3:4',tip:'Graj lewą ręką: piąty palec na C3, kciuk na G3.'},
+{t:'Kołysanka dla misia',a:'etiuda',l:1,bpm:72,ts:3,rh:'E4:2 D | C:2 D | E F G | E:3 | E:2 D | C:2 D | E D D | C:3',lh:'C:3 G:3 C:3 C:3 C:3 G:3 G:3 C:3',tip:'Metrum 3/4 – liczymy „raz-dwa-trzy”.'},
+{t:'Dwie ręce na zmianę',a:'etiuda',l:1,bpm:80,ts:4,rh:'C4 D E:2 | R:4 | E D C:2 | R:4 | C4 E G:2 | R:4 | G E C:2 | R:4',ln:'R:4 | C3 D E:2 | R:4 | E D C:2 | R:4 | C3 E G:2 | R:4 | G E C:2',tip:'Prawa i lewa ręka grają na przemian – jak rozmowa.'},
+
+// ---------- POZIOM 2: łatwy ----------
+{t:'Oda do radości',a:'L. van Beethoven',l:2,bpm:110,ts:4,rh:'E4 E F G | G F E D | C C D E | E:1.5 D:.5 D:2 | E E F G | G F E D | C C D E | D:1.5 C:.5 C:2 | D D E C | D E:.5 F:.5 E C | D E:.5 F:.5 E D | C D G3:2 | E4 E F G | G F E D | C C D E | D:1.5 C:.5 C:2',lh:'C:4 G:4 C:4 G:4 C:4 G:4 C:4 G:2 C:2 G:2 C:2 G:2 C:2 G:2 C:2 C:2 G:2 C:4 G:4 C:4 G:2 C:2'},
+{t:'Wesołych świąt',a:'angielska kolęda',l:2,bpm:120,ts:3,rh:'G4 | C5 C:.5 D:.5 C:.5 B4:.5 | A4 A A | D5 D:.5 E:.5 D:.5 C:.5 | B4 G G | E5 E:.5 F:.5 E:.5 D:.5 | C5 A4 G:.5 G:.5 | A D5 B4 | C5:3',lh:'C:1 C:3 F:3 D:3 G:3 E:3 F:3 G:3 C:3'},
+{t:'Cicha noc',a:'F. X. Gruber',l:2,bpm:72,ts:3,rh:'G4:1.5 A:.5 G | E:3 | G:1.5 A:.5 G | E:3 | D5:2 D | B4:3 | C5:2 C | G4:3 | A:2 A | C5:1.5 B4:.5 A | G:1.5 A:.5 G | E:3 | A:2 A | C5:1.5 B4:.5 A | G:1.5 A:.5 G | E:3 | D5:2 D | F:1.5 D:.5 B4 | C5:3 | E:3 | C:1.5 G4:.5 E | G:1.5 F:.5 D | C:3',lh:'C:6 C:6 G:6 C:6 F:6 C:6 F:6 C:6 G:6 C:6 C:3 G:3 C:3'},
+{t:'Gama C-dur w piosence',a:'etiuda',l:2,bpm:100,ts:4,rh:'C4 D E F | G A B C5 | C5 B4 A G | F E D C | C:2 G:2 | C5:4',lh:'C:4 G:4 F:4 G:4 C:2 G:2 C:4',tip:'Gama C-dur z przełożeniem kciuka: 1-2-3, kciuk pod spód na F.'},
+{t:'Ach, Zuzanno',a:'S. Foster',l:2,bpm:110,ts:4,rh:'C4:.5 D:.5 | E G G:1.5 A:.5 | G E C:1.5 D:.5 | E E D C | D:3 C:.5 D:.5 | E G G:1.5 A:.5 | G E C:1.5 D:.5 | E E D D | C:3',lh:'R:1 C:4 C:4 C:4 G:4 C:4 C:4 G:4 C:3'},
+{t:'Happy Birthday',a:'P. i M. Hill',l:2,bpm:100,ts:3,rh:'G4:.75 G:.25 | A G C5 | B4:2 G:.75 G:.25 | A G D5 | C5:2 G4:.75 G:.25 | G5 E C | B4 A F5:.75 F:.25 | E5 C D | C:3',lh:'R:1 C:3 G:3 G:3 C:3 C:3 F:3 C:2 G:1 C:3',tip:'„Happy Birthday” – rytm z kropką: długa-krótka.'},
+{t:'Largo z Symfonii „Z Nowego Świata”',a:'A. Dvořák',l:2,bpm:60,ts:4,rh:'E4:1.5 G:.5 G:2 | E:1.5 D:.5 C:2 | D E G E | D:4 | E:1.5 G:.5 G:2 | E:1.5 D:.5 C:2 | D E D C | C:4',lh:'C:4 C:2 F:2 G:4 G:4 C:4 C:2 F:2 G:2 C:2'},
+{t:'Pałeczki',a:'E. de Lulli',l:2,bpm:120,ts:3,rh:'F4+G4 F4+G4 F4+G4 | F4+G4 F4+G4 F4+G4 | E4+G4 E4+G4 E4+G4 | E4+G4 E4+G4 E4+G4 | D4+B4 D4+B4 D4+B4 | D4+B4 E4+C5:2 | C4+C5:2 B3+B4 | A3+A4 G3+G4:2',tip:'Dwa palce naraz – grają razem jak pałeczki.'},
+{t:'La Cucaracha',a:'meksykańska ludowa',l:2,bpm:130,ts:4,rh:'C4:.5 C:.5 C:.5 F:1.5 A:1 | C:.5 C:.5 C:.5 F:1.5 A:1 | F F E E | D D C:2 | C:.5 C:.5 C:.5 E:1.5 G:1 | C:.5 C:.5 C:.5 E:1.5 G:1 | C5 D C B4 | A G F:2',lh:'F:4 F:4 F:2 C:2 C:4 C:4 C:4 C:2 G:2 C:2 F:2'},
+{t:'Aura Lee',a:'G. R. Poulton',l:2,bpm:80,ts:4,rh:'G4 C5 B4 C5 | D A4 D5:2 | C B4 A B | C5:4 | G4 C5 B4 C5 | D A4 D5:2 | C B4 A B | C5:4',lh:'C:4 D7:4 G:4 C:4 C:4 D7:4 G7:4 C:4'},
+{t:'Udekoruj dom',a:'walijska kolęda',l:2,bpm:110,ts:4,rh:'G4:1.5 F:.5 E D | C D E C | D:.5 E:.5 F:.5 D:.5 E:1.5 D:.5 | C B3 C4:2 | G:1.5 F:.5 E D | C D E C | D:.5 E:.5 F:.5 D:.5 E:1.5 D:.5 | C B3 C4:2',lh:'C:4 C:2 G:2 G:4 C:2 G:1 C:1 C:4 C:2 G:2 G:4 C:2 G:1 C:1'},
+{t:'Poranek (fragment)',a:'E. Grieg',l:2,bpm:80,ts:6,rh:'G4:.5 E:.5 D:.5 C:.5 D:.5 E:.5 | G:.5 E:.5 D:.5 C:.5 D:.5 E:.5 | D:.5 E:.5 G:.5 E:.5 G:.5 A:.5 | E:.5 A:.5 G:.5 E:.5 D:.5 C:2.5',lh:'C:3 C:3 C:3 Am:1.5 C:1.5'},
+{t:'Walc palców',a:'etiuda',l:2,bpm:120,ts:3,rh:'C4 E G | C5:3 | B4 G D | G:3 | A F C | F:3 | G E C | C:3 | E G C5 | E5:3 | D5 B4 G | B:3 | C5 G4 E | F D B3 | C4:3',lh:'C:3 C:3 G:3 G:3 F:3 F:3 C:3 C:3 C:3 C:3 G:3 G:3 C:3 G:3 C:3'},
+{t:'Wiosna (temat)',a:'A. Vivaldi',l:2,bpm:100,ts:4,rh:'C5 E E E | D:.5 C:.5 G:3 | G:.5 F:.5 E E E | D:.5 C:.5 G:3 | G:.5 F:.5 E F:.5 G:.5 F | E D:3',lh:'C:4 C:4 C:4 C:4 C:4 G:4'},
+{t:'Kołysanka',a:'J. Brahms',l:2,bpm:80,ts:3,rh:'E4:.5 E:.5 | G:2 E:.5 E:.5 | G:2 E:.5 G:.5 | C5 B4:1.5 A:.5 | A:2 G | D:.5 E:.5 F:2 | D D:.5 E:.5 F:2 | D:.5 F:.5 B:.5 A:.5 G | B C5:2',lh:'R:1 C:3 C:3 C:3 F:3 G:3 G:3 G:3 G:1 C:2'},
+{t:'Lewa ręka ma melodię',a:'etiuda',l:2,bpm:90,ts:4,rh:'E4+G4:4 | F4+A4:4 | D4+G4:4 | E4+G4:4',ln:'C3 E G E | F A C4 A3 | G B D4 B3 | C3:4',tip:'Prawa trzyma długie dwudźwięki, lewa prowadzi melodię.'},
+{t:'Gama G-dur z fis',a:'etiuda',l:2,bpm:90,ts:4,rh:'G4 A B C5 | D E F#5 G | G F# E D | C B4 A G | G:2 D5:2 | G4:4',lh:'G:4 D:4 C:2 D:2 G:4 G:2 D:2 G:4',tip:'Pierwszy czarny klawisz w gamie: F# (fis).'},
+{t:'Pieśń o sztućcach',a:'etiuda',l:2,bpm:100,ts:4,rh:'G4 G E:.5 F:.5 G | A A G:2 | F F D:.5 E:.5 F | G G E:2 | G G E:.5 F:.5 G | A C5 B4:2 | A G F D | C:4',lh:'C:4 F:2 C:2 G:4 C:4 C:4 F:4 G:4 C:4'},
+{t:'Scarborough Fair',a:'angielska ludowa',l:2,bpm:90,ts:3,rh:'D4:2 D | A:2 A | E:1.5 F:.5 E | D:3 | R A C5 | D:2 C | A B G | A:3',lh:'Dm:3 Dm:3 C:3 Dm:3 Dm:3 F:3 G:3 Dm:3',tip:'Pierwszy utwór w tonacji molowej – smutniejsze brzmienie.'},
+{t:'Ulica w deszczu',a:'etiuda',l:2,bpm:84,ts:4,rh:'A4 G E D | E:2 C:2 | D E G A | E:4 | A G E D | E G A:2 | G E D C | A3:4',lh:'Am:4 C:4 G:4 Am:4 Am:4 C:4 G:4 Am:4',tip:'Skala pentatoniczna – świetna do późniejszego freestyle.'},
+];
