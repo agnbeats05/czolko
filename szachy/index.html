@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Szkoła szachów – otwarcia i zadania</title>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3efe6,#1b1d22);--card:light-dark(#fff,#262a31);--ink:light-dark(#22252b,#eef0f3);--mute:light-dark(#6b6f78,#9da3ad);
+  --line:light-dark(#e2ddd2,#363b44);--acc:#2f7d5b;--acc2:light-dark(#e8f3ee,#1f3a2f);--bad:#c8413b;--bad2:light-dark(#fbeceb,#3d2423);
+  --light:#eeeed2;--dark:#769656;--sel:rgba(255,213,0,.5);--last:rgba(246,246,105,.55);--hint:rgba(47,125,91,.55)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1180px;margin:0 auto;padding:16px 16px 6px}
+h1{font-size:22px;margin:0;display:flex;gap:10px;align-items:center}
+h1 svg{width:30px;height:30px}
+nav{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:12px;border:1px solid var(--line)}
+nav button{background:transparent;color:var(--ink)}
+nav button[aria-selected=true]{background:var(--acc);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:10px 16px 40px}
+button{font:600 15px system-ui,sans-serif;min-height:42px;padding:0 14px;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #e0a800;outline-offset:2px}
+select{font:15px system-ui,sans-serif;min-height:42px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.hidden{display:none!important}
+.layout{display:grid;grid-template-columns:minmax(0,auto) minmax(300px,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:20px}.card h3{margin:14px 0 6px;font-size:15px}
+.small{font-size:14px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp{flex:1}
+
+/* plansza */
+.boardwrap{width:min(92vw,600px,calc(100vh - 150px));min-width:280px;margin:0 auto}
+@media (max-width:860px){.boardwrap{width:min(94vw,560px)}}
+.board{position:relative;width:100%;aspect-ratio:1;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border-radius:6px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.22);container-type:inline-size;touch-action:none;user-select:none;-webkit-user-select:none}
+.sq{position:relative}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.last::before,.sq.sel::before,.sq.hintsq::before,.sq.wrong::before,.sq.ok::before{content:"";position:absolute;inset:0}
+.sq.last::before{background:var(--last)}
+.sq.sel::before{background:var(--sel)}
+.sq.hintsq::before{background:var(--hint);animation:pulse 1s ease-in-out infinite alternate}
+.sq.wrong::before{background:rgba(200,65,59,.6)}
+.sq.ok::before{background:rgba(47,160,91,.55)}
+.sq.check{background:radial-gradient(circle,#ff2a2a 0,#e80000aa 30%,transparent 72%),var(--sqc)}
+.sq.l.check{--sqc:var(--light)}.sq.d.check{--sqc:var(--dark)}
+@keyframes pulse{from{opacity:.4}to{opacity:1}}
+.sq .dot{position:absolute;inset:36%;border-radius:50%;background:rgba(0,0,0,.2);pointer-events:none}
+.sq .ring{position:absolute;inset:3%;border-radius:50%;border:5cqw solid rgba(0,0,0,.2);border-width:.9cqw;pointer-events:none}
+.sq .co{position:absolute;font:700 2.3cqw/1 system-ui,sans-serif;pointer-events:none}
+.sq .co.f{right:3%;bottom:2%}.sq .co.r{left:4%;top:3%}
+.sq.l .co{color:var(--dark)}.sq.d .co{color:var(--light)}
+.pc{position:absolute;inset:0;width:100%;height:100%;cursor:grab;z-index:2}
+.pc.drag{opacity:.3}
+.ghost{position:fixed;pointer-events:none;z-index:50;width:60px;height:60px}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.promo{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:5}
+.promo div{display:flex;gap:6px;background:var(--card);padding:8px;border-radius:12px}
+.promo button{width:12cqw;height:12cqw;padding:4px;background:var(--light)}
+.promo svg{width:100%;height:100%}
+.boardbar{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.boardbar button{min-width:46px;font-size:18px}
+.board.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* otwarcia */
+.oplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.op{display:block;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px;min-height:0;font-weight:400}
+.op:hover{border-color:var(--acc)}
+.op b{display:block;font-size:15px}
+.op .small{display:block;margin-top:2px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--acc2);color:var(--acc);margin-top:6px}
+.badge.no{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px;gap:3px}
+.seg button{background:transparent;color:var(--ink);min-height:36px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.moves{display:flex;flex-wrap:wrap;gap:2px 4px;font:500 15px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:8px 0}
+.moves .n{color:var(--mute);margin-left:4px}
+.moves span.m{padding:0 5px;border-radius:5px;cursor:pointer}
+.moves span.m.cur{background:var(--acc);color:#fff}
+.moves span.m.fut{opacity:.35}
+.comment{background:var(--bg);border-radius:10px;padding:10px 12px;min-height:48px}
+.msg{border-radius:10px;padding:10px 12px;font-weight:600;margin:10px 0}
+.msg.ok{background:var(--acc2);color:var(--acc)}
+.msg.bad{background:var(--bad2);color:var(--bad)}
+.msg.info{background:var(--bg)}
+ul.ideas{margin:6px 0 0;padding-left:20px}
+.progress{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:6px}
+.progress i{display:block;height:100%;background:var(--acc);transition:width .3s}
+
+/* zadania */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--bg);border-radius:10px;padding:8px}
+.stats b{display:block;font-size:22px}
+.turn{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+.turn i{width:18px;height:18px;border-radius:50%;border:2px solid #555}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tags span{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--bg)}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-size:12px;color:var(--mute)}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#wn"/></svg>Szkoła szachów</h1>
+  <nav role="tablist">
+    <button role="tab" data-tab="w" aria-selected="true">Otwarcia białymi</button>
+    <button role="tab" data-tab="b" aria-selected="false">Otwarcia czarnymi</button>
+    <button role="tab" data-tab="p" aria-selected="false">Zadania ∞</button>
+  </nav>
+</header>
+
+<main>
+  <!-- LISTA OTWARĆ -->
+  <section id="opMenu">
+    <div class="card">
+      <h2 id="opMenuTitle">10 najpopularniejszych otwarć białymi</h2>
+      <p class="small" style="margin:0 0 6px">Wybierz otwarcie. W trybie <b>Nauka</b> przechodzisz linię ruch po ruchu z objaśnieniami, w trybie <b>Trening</b> grasz sam – program odpowiada ruchami przeciwnika i poprawia błędy. Otwarcie jest <b>opanowane</b>, gdy zagrasz je 3 razy bez pomyłki.</p>
+      <div class="row"><div class="sp" style="min-width:200px"><div class="small" id="opProgressTxt"></div><div class="progress"><i id="opProgressBar"></i></div></div>
+      <button id="randomOp">🎲 Losowe otwarcie – trening</button></div>
+    </div>
+    <div class="oplist" id="opList"></div>
+  </section>
+
+  <!-- WIDOK OTWARCIA -->
+  <section id="opView" class="hidden">
+    <div class="layout">
+      <div>
+        <div class="boardwrap"><div class="board" id="opBoard"></div>
+          <div class="boardbar" id="opNav">
+            <button class="alt" id="opFirst" title="Początek">⏮</button>
+            <button class="alt" id="opPrev" title="Wstecz (←)">◀</button>
+            <button class="alt" id="opNext" title="Dalej (→)">▶</button>
+            <button class="alt" id="opLast" title="Koniec">⏭</button>
+            <button class="alt" id="opFlip" title="Obróć planszę">⇅</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="row"><button class="alt" id="opBack">← Lista</button><span class="sp"></span>
+            <div class="seg" role="group"><button id="modeLearn" aria-pressed="true">📖 Nauka</button><button id="modeTrain" aria-pressed="false">🎯 Trening</button></div></div>
+          <h2 id="opName" style="margin-top:12px"></h2>
+          <div class="small" id="opEco"></div>
+          <p id="opDesc" style="margin:8px 0"></p>
+          <div id="opMsg" class="msg info hidden"></div>
+          <div class="comment" id="opComment"></div>
+          <div class="moves" id="opMoves"></div>
+          <div class="row" id="trainBtns">
+            <button class="alt" id="opHint">💡 Podpowiedź</button>
+            <button class="alt" id="opRestart">↺ Od nowa</button>
+            <button id="opNextOp" class="hidden">Następne otwarcie →</button>
+          </div>
+          <h3>Główne idee</h3>
+          <ul class="ideas" id="opIdeas"></ul>
+          <p class="small" id="opStat"></p>
+          <p class="small" style="margin:0">Notacja polska: K – król, H – hetman, W – wieża, G – goniec, S – skoczek, O-O – roszada krótka.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ZADANIA -->
+  <section id="pzView" class="hidden">
+    <div class="layout">
+      <div>
+        <div class="boardwrap"><div class="board" id="pzBoard"></div>
+          <div class="boardbar">
+            <button class="alt" id="pzFlip" title="Obróć planszę">⇅</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="turn" id="pzTurn"><i></i><span></span></div>
+          <div id="pzMsg" class="msg info">Ładuję zadanie…</div>
+          <div class="row">
+            <button class="alt" id="pzHint">💡 Podpowiedź</button>
+            <button class="alt" id="pzShow">👁 Rozwiązanie</button>
+            <button id="pzNext">Następne zadanie →</button>
+          </div>
+          <div class="tags" id="pzTags"></div>
+          <p class="small" id="pzInfo" style="margin:8px 0 0"></p>
+        </div>
+        <div class="card">
+          <div class="stats">
+            <div><b id="stRating">1000</b><span class="small">Twój ranking</span></div>
+            <div><b id="stSolved">0</b><span class="small">Rozwiązane</span></div>
+            <div><b id="stStreak">0</b><span class="small">Seria</span></div>
+          </div>
+          <h3>Ustawienia</h3>
+          <div class="row">
+            <label class="small" for="pzLevel">Poziom</label>
+            <select id="pzLevel">
+              <option value="auto">Dopasowany do mnie</option>
+              <option value="600">Początkujący (~600)</option>
+              <option value="1000">Łatwy (~1000)</option>
+              <option value="1400">Średni (~1400)</option>
+              <option value="1800">Trudny (~1800)</option>
+              <option value="2200">Mistrzowski (~2200+)</option>
+            </select>
+            <label class="small" for="pzTheme">Motyw</label>
+            <select id="pzTheme">
+              <option value="">Wszystkie</option>
+              <option value="mateIn1">Mat w 1</option>
+              <option value="mateIn2">Mat w 2</option>
+              <option value="mateIn3">Mat w 3+</option>
+              <option value="fork">Widełki</option>
+              <option value="pin">Związanie</option>
+              <option value="skewer">Rentgen (przeszycie)</option>
+              <option value="discoveredAttack">Odsłonięty atak</option>
+              <option value="hangingPiece">Niebroniona figura</option>
+              <option value="sacrifice">Poświęcenie</option>
+              <option value="backRankMate">Mat na ostatniej linii</option>
+              <option value="deflection">Odciągnięcie</option>
+              <option value="promotion">Promocja</option>
+              <option value="endgame">Końcówki</option>
+            </select>
+          </div>
+          <label class="row small" style="margin-top:10px;cursor:pointer"><input type="checkbox" id="pzOnline"> Pobieraj nowe zadania z Lichess (online, bez końca)</label>
+          <p class="small" style="margin:8px 0 0" id="pzPool"></p>
+          <button class="alt" id="pzReset" style="margin-top:6px">Wyzeruj statystyki</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>Zadania pochodzą z otwartej bazy <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess</a> (CC0). Figury: Cburnett, CC BY-SA 3.0 (via cm-chessboard). Logika szachowa: chess.js (BSD).</footer>
+
+<script src="pieces.js"></script>
+<script src="chess.js"></script>
+<script src="openings.js"></script>
+<script src="puzzles.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const FILES = 'abcdefgh';
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('szachy.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('szachy.' + k, JSON.stringify(v)); } catch {} }
+};
+const pieceSvg = (color, type) => `<svg viewBox="0 0 40 40"><use href="#${color}${type}"/></svg>`;
+
+/* ═════════════ PLANSZA ═════════════ */
+class Board {
+  constructor(el, { onMove, canMove }) {
+    this.el = el; this.onMove = onMove; this.canMove = canMove;
+    this.orient = 'w'; this.game = null; this.sel = null; this.marks = {}; this.arrowList = [];
+    this.squares = {};
+    for (let i = 0; i < 64; i++) { const d = document.createElement('div'); d.className = 'sq'; el.appendChild(d); }
+    this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    this.svg.setAttribute('viewBox', '0 0 8 8'); this.svg.classList.add('arrows');
+    this.svg.innerHTML = '<defs><marker id="ah' + el.id + '" markerWidth="4" markerHeight="4" refX="2.2" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4 z" fill="rgba(21,120,27,.85)"/></marker></defs><g></g>';
+    el.appendChild(this.svg);
+    el.addEventListener('pointerdown', e => this.down(e));
+    window.addEventListener('pointermove', e => this.move(e));
+    window.addEventListener('pointerup', e => this.up(e));
+  }
+  sqAt(i) { const r = Math.floor(i / 8), c = i % 8; return this.orient === 'w' ? FILES[c] + (8 - r) : FILES[7 - c] + (r + 1); }
+  idxOf(sq) { const c = FILES.indexOf(sq[0]), r = +sq[1]; return this.orient === 'w' ? (8 - r) * 8 + c : (r - 1) * 8 + (7 - c); }
+  center(sq) { const i = this.idxOf(sq); return [i % 8 + .5, Math.floor(i / 8) + .5]; }
+  set(game, { last = null, animate = false } = {}) { this.game = game; this.last = last; this.sel = null; this.marks = {}; this.arrowList = []; this.render(); if (animate && last) this.animate(last); }
+  flip() { this.orient = this.orient === 'w' ? 'b' : 'w'; this.render(); }
+  render() {
+    const g = this.game, kids = this.el.children;
+    const inCheck = g && g.inCheck() ? this.kingSq(g.turn()) : null;
+    const dests = this.sel ? g.moves({ square: this.sel, verbose: true }) : [];
+    for (let i = 0; i < 64; i++) {
+      const sq = this.sqAt(i), d = kids[i], r = Math.floor(i / 8), c = i % 8;
+      const light = (FILES.indexOf(sq[0]) + +sq[1]) % 2 === 1;
+      let cls = 'sq ' + (light ? 'l' : 'd');
+      if (this.last && (this.last.from === sq || this.last.to === sq)) cls += ' last';
+      if (this.sel === sq) cls += ' sel';
+      if (inCheck === sq) cls += ' check';
+      if (this.marks[sq]) cls += ' ' + this.marks[sq];
+      d.className = cls; d.dataset.sq = sq;
+      let h = '';
+      const p = g && g.get(sq);
+      if (p) h += `<svg class="pc" viewBox="0 0 40 40" data-sq="${sq}"><use href="#${p.color}${p.type}"/></svg>`;
+      const dm = dests.find(m => m.to === sq);
+      if (dm) h += p ? '<i class="ring"></i>' : '<i class="dot"></i>';
+      if (c === 0) h += `<span class="co r">${sq[1]}</span>`;
+      if (r === 7) h += `<span class="co f">${sq[0]}</span>`;
+      d.innerHTML = h;
+    }
+    this.drawArrows();
+  }
+  kingSq(color) { for (const row of this.game.board()) for (const p of row) if (p && p.type === 'k' && p.color === color) return p.square; }
+  arrows(list) { this.arrowList = list; this.drawArrows(); }
+  drawArrows() {
+    const g = this.svg.querySelector('g');
+    g.innerHTML = this.arrowList.map(([f, t]) => {
+      const [x1, y1] = this.center(f), [x2, y2] = this.center(t);
+      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), k = (L - .45) / L;
+      return `<line x1="${x1}" y1="${y1}" x2="${x1 + dx * k}" y2="${y1 + dy * k}" stroke="rgba(21,120,27,.75)" stroke-width=".18" stroke-linecap="round" marker-end="url(#ah${this.el.id})"/>`;
+    }).join('');
+  }
+  animate(m) {
+    const to = this.el.children[this.idxOf(m.to)].querySelector('.pc'); if (!to) return;
+    const [x1, y1] = this.center(m.from), [x2, y2] = this.center(m.to);
+    to.animate([{ transform: `translate(${(x1 - x2) * 100}%,${(y1 - y2) * 100}%)` }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+  }
+  mark(sq, cls) { this.marks[sq] = cls; this.render(); }
+  shake() { this.el.classList.remove('shake'); void this.el.offsetWidth; this.el.classList.add('shake'); }
+  sqFromPoint(x, y) {
+    const r = this.el.getBoundingClientRect();
+    if (x < r.left || y < r.top || x >= r.right || y >= r.bottom) return null;
+    const c = Math.floor((x - r.left) / r.width * 8), rr = Math.floor((y - r.top) / r.height * 8);
+    return this.sqAt(rr * 8 + c);
+  }
+  mine(sq) { const p = this.game && this.game.get(sq); const col = this.canMove(); return p && col && p.color === col && this.game.turn() === col; }
+  down(e) {
+    if (this.promoting) return;
+    const sq = this.sqFromPoint(e.clientX, e.clientY); if (!sq) return;
+    if (this.sel && sq !== this.sel && !this.mine(sq)) { this.tryMove(this.sel, sq); return; }
+    if (this.mine(sq)) {
+      e.preventDefault();
+      const wasSel = this.sel === sq;
+      this.sel = sq; this.render();
+      const r = this.el.getBoundingClientRect(), size = r.width / 8;
+      const p = this.game.get(sq);
+      this.drag = { from: sq, x: e.clientX, y: e.clientY, moved: false, wasSel };
+      const gh = document.createElement('div'); gh.className = 'ghost';
+      gh.style.width = gh.style.height = size + 'px'; gh.innerHTML = pieceSvg(p.color, p.type); gh.style.display = 'none';
+      document.body.appendChild(gh); this.drag.gh = gh; this.drag.size = size;
+    } else { this.sel = null; this.render(); }
+  }
+  move(e) {
+    const d = this.drag; if (!d) return;
+    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
+    if (!d.moved) { d.moved = true; d.gh.style.display = ''; const pc = this.el.children[this.idxOf(d.from)].querySelector('.pc'); if (pc) pc.classList.add('drag'); }
+    d.gh.style.left = e.clientX - d.size / 2 + 'px'; d.gh.style.top = e.clientY - d.size / 2 + 'px';
+  }
+  up(e) {
+    const d = this.drag; if (!d) return; this.drag = null; d.gh.remove();
+    const sq = this.sqFromPoint(e.clientX, e.clientY);
+    if (d.moved) { if (sq && sq !== d.from) this.tryMove(d.from, sq); else this.render(); }
+    else if (d.wasSel && sq === d.from) { this.sel = null; this.render(); }
+  }
+  tryMove(from, to) {
+    const legal = this.game.moves({ square: from, verbose: true }).filter(m => m.to === to);
+    this.sel = null;
+    if (!legal.length) { this.render(); return; }
+    if (legal[0].promotion) {
+      const col = this.game.get(from).color;
+      this.promoting = true;
+      const ov = document.createElement('div'); ov.className = 'promo';
+      ov.innerHTML = '<div>' + ['q', 'r', 'b', 'n'].map(t => `<button data-p="${t}" title="${t}">${pieceSvg(col, t)}</button>`).join('') + '</div>';
+      ov.addEventListener('pointerdown', ev => {
+        ev.stopPropagation();
+        const b = ev.target.closest('button'); ov.remove(); this.promoting = false;
+        if (b) this.onMove({ from, to, promotion: b.dataset.p }); else this.render();
+      });
+      this.el.appendChild(ov); return;
+    }
+    this.onMove({ from, to });
+  }
+}
+const PL = { K: 'K', Q: 'H', R: 'W', B: 'G', N: 'S' };
+const plSan = san => san.replace(/[QRBN]/g, c => PL[c]);
+const plText = t => t.replace(/\b([KQRBN])(?=[a-h]?[1-8]?x?[a-h][1-8])/g, c => PL[c]);
+const uci = m => m.from + m.to + (m.promotion || '');
+const parseUci = s => ({ from: s.slice(0, 2), to: s.slice(2, 4), promotion: s[4] || undefined });
+
+/* ═════════════ OTWARCIA ═════════════ */
+const OP = {
+  list: window.OPENINGS.map(o => {
+    const toks = o.moves.match(/\{[^}]*\}|\S+/g); const moves = [];
+    for (const t of toks) { if (t[0] === '{') { if (moves.length) moves[moves.length - 1].c = t.slice(1, -1).trim(); } else moves.push({ san: t, c: '' }); }
+    // przygotuj pozycje i ruchy w formacie from/to
+    const g = new Chess();
+    for (const m of moves) { const r = g.move(m.san); m.from = r.from; m.to = r.to; m.promotion = r.promotion; m.san = r.san; }
+    return { ...o, line: moves };
+  }),
+  side: 'w', cur: null, ply: 0, mode: 'learn', errors: 0, wrongHere: 0, busy: false,
+  prog: store.get('openings', {}),
+};
+const board = new Board($('opBoard'), {
+  canMove: () => OP.mode === 'train' && !OP.busy && OP.cur && OP.ply < OP.cur.line.length ? OP.cur.side : null,
+  onMove: m => trainMove(m)
+});
+
+function opGameAt(ply) { const g = new Chess(); for (let i = 0; i < ply; i++) g.move(OP.cur.line[i].san); return g; }
+function renderMenu() {
+  const side = OP.side, ops = OP.list.filter(o => o.side === side);
+  $('opMenuTitle').textContent = '10 najpopularniejszych otwarć ' + (side === 'w' ? 'białymi' : 'czarnymi');
+  const done = ops.filter(o => (OP.prog[o.id]?.clean || 0) >= 3).length;
+  $('opProgressTxt').textContent = `Opanowane: ${done} / ${ops.length}`;
+  $('opProgressBar').style.width = (done / ops.length * 100) + '%';
+  $('opList').innerHTML = ops.map((o, i) => {
+    const p = OP.prog[o.id] || {}; const clean = Math.min(p.clean || 0, 3);
+    const badge = clean >= 3 ? '<span class="badge">✔ Opanowane</span>' : p.runs ? `<span class="badge">Postęp ${clean}/3</span>` : '<span class="badge no">Nowe</span>';
+    return `<button class="op" data-id="${o.id}"><b>${i + 1}. ${o.name}</b><span class="small">${o.line.slice(0, 6).map((m, j) => (j % 2 ? '' : (j / 2 + 1) + '.') + plSan(m.san)).join(' ')}…</span>${badge}</button>`;
+  }).join('');
+}
+$('opList').addEventListener('click', e => { const b = e.target.closest('.op'); if (b) openOpening(b.dataset.id, 'learn'); });
+$('randomOp').onclick = () => {
+  const ops = OP.list.filter(o => o.side === OP.side);
+  const weak = ops.filter(o => (OP.prog[o.id]?.clean || 0) < 3);
+  const pool = weak.length ? weak : ops;
+  openOpening(pool[Math.floor(Math.random() * pool.length)].id, 'train');
+};
+
+function openOpening(id, mode) {
+  OP.cur = OP.list.find(o => o.id === id);
+  $('opMenu').classList.add('hidden'); $('opView').classList.remove('hidden');
+  board.orient = OP.cur.side;
+  $('opName').textContent = OP.cur.name; $('opEco').textContent = 'Kod ECO: ' + OP.cur.eco + ' · grasz ' + (OP.cur.side === 'w' ? 'białymi' : 'czarnymi');
+  $('opDesc').textContent = plText(OP.cur.desc);
+  $('opIdeas').innerHTML = OP.cur.ideas.map(t => `<li>${plText(t)}</li>`).join('');
+  setMode(mode);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function setMode(mode) {
+  OP.mode = mode;
+  $('modeLearn').setAttribute('aria-pressed', mode === 'learn'); $('modeTrain').setAttribute('aria-pressed', mode === 'train');
+  $('trainBtns').classList.toggle('hidden', mode !== 'train');
+  ['opFirst', 'opPrev', 'opNext', 'opLast'].forEach(b => $(b).classList.toggle('hidden', mode !== 'learn'));
+  $('opNextOp').classList.add('hidden');
+  if (mode === 'learn') { OP.ply = 0; showMsg('opMsg', 'info', 'Przechodź przez linię strzałkami ▶ / ◀ (lub klawiszami ← →). Zielona strzałka pokazuje następny ruch.'); learnShow(); }
+  else startTrain();
+  renderStat();
+}
+function renderMoves(upto, clickable) {
+  const L = OP.cur.line; let h = '';
+  L.forEach((m, i) => {
+    if (i % 2 === 0) h += `<span class="n">${i / 2 + 1}.</span>`;
+    const hide = !clickable && i >= upto;
+    const cls = 'm' + (i === upto - 1 ? ' cur' : '') + (i >= upto ? ' fut' : '');
+    h += `<span class="${cls}" data-i="${i}">${hide ? '…' : plSan(m.san)}</span>`;
+  });
+  $('opMoves').innerHTML = h;
+}
+$('opMoves').addEventListener('click', e => { const s = e.target.closest('.m'); if (s && OP.mode === 'learn') { OP.ply = +s.dataset.i + 1; learnShow(true); } });
+function learnShow(anim) {
+  const L = OP.cur.line, g = opGameAt(OP.ply), last = OP.ply ? L[OP.ply - 1] : null;
+  board.set(g, { last, animate: anim });
+  if (OP.ply < L.length) board.arrows([[L[OP.ply].from, L[OP.ply].to]]);
+  renderMoves(OP.ply, true);
+  const who = last ? ((OP.ply - 1) % 2 === 0 ? 'Białe' : 'Czarne') : '';
+  $('opComment').innerHTML = !last ? '<b>Pozycja wyjściowa.</b> Kliknij ▶, aby zobaczyć pierwszy ruch.'
+    : `<b>${Math.ceil(OP.ply / 2)}${OP.ply % 2 ? '.' : '…'} ${plSan(last.san)}</b> <span class="small">(${who})</span><br>${plText(last.c) || '<span class="small">Ruch zgodny z teorią.</span>'}`
+    + (OP.ply === L.length ? '<br><br>🏁 <b>Koniec linii.</b> Przełącz na <b>🎯 Trening</b> i zagraj ją z pamięci!' : '');
+  $('opPrev').disabled = $('opFirst').disabled = OP.ply === 0;
+  $('opNext').disabled = $('opLast').disabled = OP.ply === L.length;
+}
+$('opFirst').onclick = () => { OP.ply = 0; learnShow(); };
+$('opPrev').onclick = () => { if (OP.ply > 0) { OP.ply--; learnShow(); } };
+$('opNext').onclick = () => { if (OP.ply < OP.cur.line.length) { OP.ply++; learnShow(true); } };
+$('opLast').onclick = () => { OP.ply = OP.cur.line.length; learnShow(); };
+$('opFlip').onclick = () => board.flip();
+$('modeLearn').onclick = () => setMode('learn');
+$('modeTrain').onclick = () => setMode('train');
+$('opBack').onclick = () => { $('opView').classList.add('hidden'); $('opMenu').classList.remove('hidden'); renderMenu(); };
+document.addEventListener('keydown', e => {
+  if ($('opView').classList.contains('hidden') || OP.mode !== 'learn' || e.target.matches('input,select')) return;
+  if (e.key === 'ArrowRight') $('opNext').click(); else if (e.key === 'ArrowLeft') $('opPrev').click();
+});
+
+function showMsg(id, kind, html) { const el = $(id); el.className = 'msg ' + kind; el.innerHTML = html; el.classList.remove('hidden'); }
+function startTrain() {
+  OP.ply = 0; OP.errors = 0; OP.wrongHere = 0; OP.busy = false;
+  board.set(new Chess());
+  showMsg('opMsg', 'info', `Zagraj linię z pamięci ${OP.cur.side === 'w' ? 'białymi' : 'czarnymi'}. Przeciągnij lub kliknij figurę.`);
+  $('opComment').innerHTML = '<span class="small">Tutaj pojawi się objaśnienie po każdym Twoim ruchu.</span>';
+  renderMoves(0, false);
+  $('opNextOp').classList.add('hidden');
+  if (OP.cur.side === 'b') autoReply();
+}
+function autoReply() {
+  const L = OP.cur.line;
+  if (OP.ply >= L.length) return finishTrain();
+  OP.busy = true;
+  setTimeout(() => {
+    const m = L[OP.ply]; OP.ply++;
+    board.set(opGameAt(OP.ply), { last: m, animate: true });
+    renderMoves(OP.ply, false); OP.busy = false;
+    if (OP.ply >= L.length) finishTrain();
+  }, 450);
+}
+function trainMove(m) {
+  const L = OP.cur.line, exp = L[OP.ply];
+  const g = opGameAt(OP.ply);
+  if (uci(m) === uci(exp) || (exp.promotion && m.from === exp.from && m.to === exp.to)) {
+    OP.ply++; OP.wrongHere = 0;
+    board.set(opGameAt(OP.ply), { last: exp });
+    board.mark(exp.to, 'ok');
+    renderMoves(OP.ply, false);
+    showMsg('opMsg', 'ok', '✔ Dobrze! ' + plSan(exp.san));
+    $('opComment').innerHTML = `<b>${plSan(exp.san)}</b> – ${plText(exp.c) || 'Ruch zgodny z teorią.'}`;
+    if (OP.ply >= L.length) finishTrain(); else autoReply();
+  } else {
+    OP.errors++; OP.wrongHere++;
+    let r; try { r = new Chess(g.fen()).move(m); } catch { r = null; }
+    board.shake();
+    board.set(g, { last: OP.ply ? L[OP.ply - 1] : null });
+    board.mark(m.to, 'wrong');
+    showMsg('opMsg', 'bad', `✘ ${r ? plSan(r.san) : 'Ten ruch'} to nie ruch z tej linii. Spróbuj jeszcze raz.` + (OP.wrongHere >= 2 ? ' Podpowiedź: rusz figurą z pola ' + exp.from + '.' : ''));
+    if (OP.wrongHere >= 2) board.mark(exp.from, 'hintsq');
+    if (OP.wrongHere >= 3) board.arrows([[exp.from, exp.to]]);
+  }
+}
+$('opHint').onclick = () => {
+  if (OP.mode !== 'train' || OP.ply >= OP.cur.line.length) return;
+  const exp = OP.cur.line[OP.ply]; OP.errors++; OP.wrongHere++;
+  if (OP.wrongHere >= 2) board.arrows([[exp.from, exp.to]]); else board.mark(exp.from, 'hintsq');
+  showMsg('opMsg', 'info', OP.wrongHere >= 2 ? `Zagraj ${plSan(exp.san)}.` : 'Ta figura powinna się ruszyć. (Kliknij jeszcze raz, by zobaczyć cały ruch.)');
+};
+$('opRestart').onclick = () => startTrain();
+function finishTrain() {
+  const p = OP.prog[OP.cur.id] || { runs: 0, clean: 0 };
+  p.runs++; if (OP.errors === 0) p.clean++;
+  OP.prog[OP.cur.id] = p; store.set('openings', OP.prog);
+  showMsg('opMsg', OP.errors ? 'info' : 'ok', OP.errors
+    ? `🏁 Linia ukończona, błędy/podpowiedzi: ${OP.errors}. Zagraj ją jeszcze raz bez pomyłki!`
+    : `🏆 Bezbłędnie! (${Math.min(p.clean, 3)}/3 do opanowania)` + (p.clean === 3 ? ' – otwarcie OPANOWANE!' : ''));
+  renderMoves(OP.ply, true);
+  $('opNextOp').classList.remove('hidden');
+  renderStat();
+}
+$('opNextOp').onclick = () => {
+  const ops = OP.list.filter(o => o.side === OP.cur.side);
+  const i = ops.indexOf(OP.cur); openOpening(ops[(i + 1) % ops.length].id, 'learn');
+};
+function renderStat() {
+  const p = OP.prog[OP.cur.id];
+  $('opStat').textContent = p ? `Rozegrane treningi: ${p.runs}, bezbłędne: ${p.clean}.` : 'Nie trenowałeś jeszcze tego otwarcia.';
+}
+
+/* ═════════════ ZADANIA ═════════════ */
+const THEMES = { mateIn1: 'Mat w 1', mateIn2: 'Mat w 2', mateIn3: 'Mat w 3', mateIn4: 'Mat w 4', mateIn5: 'Mat w 5+', mate: 'Mat', fork: 'Widełki', pin: 'Związanie', skewer: 'Rentgen', discoveredAttack: 'Odsłonięty atak', doubleCheck: 'Podwójny szach', sacrifice: 'Poświęcenie', hangingPiece: 'Niebroniona figura', trappedPiece: 'Złapana figura', deflection: 'Odciągnięcie', attraction: 'Przyciągnięcie', backRankMate: 'Mat na ostatniej linii', smotheredMate: 'Mat zduszony', promotion: 'Promocja', underPromotion: 'Słaba promocja', endgame: 'Końcówka', middlegame: 'Gra środkowa', opening: 'Otwarcie', advantage: 'Przewaga', crushing: 'Miażdżąca przewaga', equality: 'Wyrównanie', defensiveMove: 'Obrona', quietMove: 'Cichy ruch', zugzwang: 'Zugzwang', xRayAttack: 'Atak rentgenowski', interference: 'Przesłonięcie', clearance: 'Uwolnienie pola', intermezzo: 'Ruch pośredni', kingsideAttack: 'Atak na skrzydle królewskim', queensideAttack: 'Atak na skrzydle hetmańskim', exposedKing: 'Odsłonięty król', capturingDefender: 'Zbicie obrońcy', short: 'Krótkie', long: 'Długie', oneMove: 'Jeden ruch', veryLong: 'Bardzo długie', enPassant: 'Bicie w przelocie', castling: 'Roszada', hookMate: 'Mat hakiem', anastasiaMate: 'Mat Anastazji', arabianMate: 'Mat arabski', bodenMate: 'Mat Bodena', doubleBishopMate: 'Mat dwoma gońcami', dovetailMate: 'Mat jaskółczy ogon', pawnEndgame: 'Końcówka pionkowa', rookEndgame: 'Końcówka wieżowa', queenEndgame: 'Końcówka hetmańska', bishopEndgame: 'Końcówka gońcowa', knightEndgame: 'Końcówka skoczkowa', advancedPawn: 'Zaawansowany pionek' };
+const PZ = {
+  all: window.PUZZLES_RAW.split('\n').map((l, i) => { const [fen, moves, rating, themes] = l.split('|'); return { i, fen, moves: moves.split(' '), rating: +rating, themes: themes ? themes.split(' ') : [] }; }),
+  stats: store.get('pzStats', { rating: 1000, solved: 0, failed: 0, streak: 0 }),
+  seen: new Set(store.get('pzSeen', [])),
+  cur: null, step: 0, failed: false, busy: false, done: false, hinted: 0,
+};
+const pzBoard = new Board($('pzBoard'), {
+  canMove: () => PZ.cur && !PZ.busy && !PZ.done ? PZ.solver : null,
+  onMove: m => pzMove(m)
+});
+$('pzLevel').value = store.get('pzLevel', 'auto');
+$('pzTheme').value = store.get('pzTheme', '');
+$('pzOnline').checked = store.get('pzOnline', false);
+$('pzLevel').onchange = () => { store.set('pzLevel', $('pzLevel').value); nextPuzzle(); };
+$('pzTheme').onchange = () => { store.set('pzTheme', $('pzTheme').value); nextPuzzle(); };
+$('pzOnline').onchange = () => { store.set('pzOnline', $('pzOnline').checked); nextPuzzle(); };
+$('pzFlip').onclick = () => pzBoard.flip();
+$('pzReset').onclick = () => { if (confirm('Wyzerować ranking i statystyki zadań?')) { PZ.stats = { rating: 1000, solved: 0, failed: 0, streak: 0 }; PZ.seen.clear(); saveStats(); nextPuzzle(); } };
+
+function saveStats() {
+  store.set('pzStats', PZ.stats); store.set('pzSeen', [...PZ.seen]);
+  $('stRating').textContent = Math.round(PZ.stats.rating); $('stSolved').textContent = PZ.stats.solved; $('stStreak').textContent = PZ.stats.streak;
+}
+function targetRating() { const v = $('pzLevel').value; return v === 'auto' ? PZ.stats.rating : +v; }
+function themeMatch(p, th) { if (!th) return true; if (th === 'mateIn3') return p.themes.some(t => /mateIn[345]/.test(t)); return p.themes.includes(th); }
+function pickLocal() {
+  const th = $('pzTheme').value, tr = targetRating();
+  let pool = PZ.all.filter(p => themeMatch(p, th));
+  if (!pool.length) pool = PZ.all;
+  let fresh = pool.filter(p => !PZ.seen.has(p.i));
+  if (!fresh.length) { pool.forEach(p => PZ.seen.delete(p.i)); fresh = pool; }  // wszystkie zrobione – od nowa
+  for (const w of [150, 250, 400, 700, 5000]) {
+    const c = fresh.filter(p => Math.abs(p.rating - tr) <= w);
+    if (c.length >= 3 || w === 5000) { const s = c.length ? c : fresh; return s[Math.floor(Math.random() * s.length)]; }
+  }
+}
+async function fetchLichess() {
+  const tr = targetRating(), diff = (d => d < -350 ? 'easiest' : d < -150 ? 'easier' : d > 350 ? 'hardest' : d > 150 ? 'harder' : 'normal')(tr - 1500);
+  // Lichess dobiera trudność względem rankingu 1500 dla niezalogowanych
+  const th = $('pzTheme').value;
+  const angle = th === 'mateIn3' ? 'mateIn3' : th || 'mix';
+  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 7000);
+  const r = await fetch(`https://lichess.org/api/puzzle/next?angle=${angle}&difficulty=${diff}`, { headers: { Accept: 'application/json' }, signal: ctl.signal });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json();
+  const g = new Chess(); const sans = j.game.pgn.trim().split(/\s+/);
+  for (const s of sans) g.move(s);
+  // pozycja przed ostatnim ruchem przeciwnika – żeby go pokazać jak w bazie
+  const hist = g.history({ verbose: true }); const lastMove = hist[hist.length - 1];
+  g.undo();
+  const p = { i: 'li:' + j.puzzle.id, fen: g.fen(), moves: [uci(lastMove), ...j.puzzle.solution], rating: j.puzzle.rating, themes: j.puzzle.themes || [], url: 'https://lichess.org/training/' + j.puzzle.id };
+  // sprawdź poprawność
+  const t = new Chess(p.fen); for (const m of p.moves) t.move(parseUci(m));
+  return p;
+}
+async function nextPuzzle() {
+  PZ.busy = true; showMsg('pzMsg', 'info', 'Ładuję zadanie…');
+  let p = null, note = '';
+  if ($('pzOnline').checked) {
+    try { p = await fetchLichess(); note = 'Zadanie pobrane z Lichess.'; }
+    catch (e) { note = '⚠ Nie udało się połączyć z Lichess – zadanie z bazy wbudowanej.'; }
+  }
+  if (!p) p = pickLocal();
+  loadPuzzle(p, note);
+}
+function loadPuzzle(p, note) {
+  PZ.cur = p; PZ.step = 0; PZ.failed = false; PZ.done = false; PZ.hinted = 0; PZ.counted = false;
+  const g = new Chess(p.fen);
+  PZ.solver = g.turn() === 'w' ? 'b' : 'w';
+  PZ.game = g;
+  pzBoard.orient = PZ.solver;
+  pzBoard.set(g);
+  $('pzTurn').querySelector('i').style.background = PZ.solver === 'w' ? '#fff' : '#222';
+  $('pzTurn').querySelector('span').textContent = 'Ruch ' + (PZ.solver === 'w' ? 'białych' : 'czarnych') + ' – znajdź najlepszy ruch';
+  $('pzTags').innerHTML = ''; $('pzInfo').textContent = (note ? note + ' ' : '') + 'Motywy i ranking zadania pokażą się po rozwiązaniu.';
+  $('pzShow').classList.remove('hidden'); $('pzHint').classList.remove('hidden');
+  $('pzPool').textContent = `Baza wbudowana: ${PZ.all.length} zadań (rozwiązane w tej puli: ${[...PZ.seen].length}). Gdy się skończą, losowanie zaczyna się od nowa; z opcją Lichess zadań jest praktycznie nieskończenie wiele.`;
+  setTimeout(() => { playOpp(); }, 500);
+}
+function playOpp() {
+  const m = PZ.cur.moves[PZ.step];
+  const r = PZ.game.move(parseUci(m)); PZ.step++;
+  pzBoard.set(PZ.game, { last: r, animate: true });
+  PZ.busy = false;
+  if (PZ.step === 1) showMsg('pzMsg', 'info', `Przeciwnik zagrał <b>${plSan(r.san)}</b>. Twój ruch!`);
+}
+function pzMove(m) {
+  const exp = PZ.cur.moves[PZ.step];
+  const test = new Chess(PZ.game.fen()); let r; try { r = test.move(m); } catch { return; }
+  const correct = uci(m) === exp || test.isCheckmate();
+  if (correct) {
+    PZ.game.move(m); PZ.step++;
+    pzBoard.set(PZ.game, { last: r }); pzBoard.mark(r.to, 'ok');
+    if (PZ.step >= PZ.cur.moves.length || PZ.game.isCheckmate()) return pzSolved();
+    showMsg('pzMsg', 'ok', `✔ ${plSan(r.san)} – dobrze! Kontynuuj…`);
+    PZ.busy = true; setTimeout(playOpp, 500);
+  } else {
+    pzBoard.shake();
+    pzBoard.set(PZ.game, { last: PZ.game.history({ verbose: true }).slice(-1)[0] });
+    pzBoard.mark(m.to, 'wrong');
+    if (!PZ.failed) { PZ.failed = true; recordResult(false); }
+    showMsg('pzMsg', 'bad', `✘ ${plSan(r.san)} to nie jest najlepszy ruch. Spróbuj jeszcze raz albo zobacz rozwiązanie.`);
+  }
+}
+function expectedScore(r) { return 1 / (1 + Math.pow(10, (PZ.cur.rating - r) / 400)); }
+function recordResult(win) {
+  if (PZ.counted) return; PZ.counted = true;
+  const s = PZ.stats, K = s.solved + s.failed < 20 ? 40 : 20;
+  s.rating = Math.max(100, s.rating + K * ((win ? 1 : 0) - expectedScore(s.rating)));
+  if (win) { s.solved++; s.streak++; } else { s.failed++; s.streak = 0; }
+  PZ.seen.add(PZ.cur.i); saveStats();
+}
+function pzSolved() {
+  PZ.done = true;
+  if (!PZ.failed && !PZ.hinted) recordResult(true); else if (!PZ.counted) recordResult(false);
+  showMsg('pzMsg', 'ok', PZ.failed || PZ.hinted ? '✔ Rozwiązane (z pomocą). Kolejne?' : `🏆 Brawo! Zadanie rozwiązane. Ranking: ${Math.round(PZ.stats.rating)}`);
+  revealInfo();
+}
+function revealInfo() {
+  $('pzTags').innerHTML = PZ.cur.themes.filter(t => THEMES[t]).map(t => `<span>${THEMES[t]}</span>`).join('');
+  $('pzInfo').innerHTML = `Ranking zadania: <b>${PZ.cur.rating}</b>` + (PZ.cur.url ? ` · <a href="${PZ.cur.url}" target="_blank" rel="noopener">zobacz na Lichess</a>` : '');
+  $('pzShow').classList.add('hidden'); $('pzHint').classList.add('hidden');
+}
+$('pzHint').onclick = () => {
+  if (!PZ.cur || PZ.done || PZ.busy) return;
+  const exp = parseUci(PZ.cur.moves[PZ.step]); PZ.hinted++;
+  if (PZ.hinted === 1) { pzBoard.mark(exp.from, 'hintsq'); showMsg('pzMsg', 'info', '💡 Rusz podświetloną figurą.'); }
+  else { pzBoard.arrows([[exp.from, exp.to]]); showMsg('pzMsg', 'info', '💡 Zagraj ruch pokazany strzałką.'); }
+};
+$('pzShow').onclick = () => {
+  if (!PZ.cur || PZ.done) return;
+  if (!PZ.counted) recordResult(false);
+  PZ.done = true; PZ.busy = true;
+  const step = () => {
+    if (PZ.step >= PZ.cur.moves.length) { PZ.busy = false; showMsg('pzMsg', 'info', 'To było rozwiązanie. Przejdź do następnego zadania.'); revealInfo(); return; }
+    const r = PZ.game.move(parseUci(PZ.cur.moves[PZ.step])); PZ.step++;
+    pzBoard.set(PZ.game, { last: r, animate: true });
+    showMsg('pzMsg', 'info', 'Rozwiązanie: ' + plSan(r.san));
+    setTimeout(step, 900);
+  };
+  step();
+};
+$('pzNext').onclick = () => nextPuzzle();
+
+/* ═════════════ ZAKŁADKI ═════════════ */
+function showTab(t) {
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  const isOp = t !== 'p';
+  $('pzView').classList.toggle('hidden', isOp);
+  if (isOp) {
+    OP.side = t; $('opView').classList.add('hidden'); $('opMenu').classList.remove('hidden'); renderMenu();
+  } else { $('opMenu').classList.add('hidden'); $('opView').classList.add('hidden'); if (!PZ.cur) nextPuzzle(); }
+  store.set('tab', t);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+saveStats();
+showTab(store.get('tab', 'w'));
+</script>
+</body>
+</html>
