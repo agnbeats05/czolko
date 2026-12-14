@@ -170,14 +170,15 @@ const P = (() => {
     s += clef === 'treble'
       ? `<text x="12" y="${top + 4 * gap + 10}" font-size="64" fill="${ink}">𝄞</text>`
       : `<text x="14" y="${top + 3 * gap + 2}" font-size="44" fill="${ink}">𝄢</text>`;
-    const x0 = 70, n = events.length, cur = opts.cur ?? -1;
-    const span = opts.window || 12; const start = Math.max(0, Math.min(cur - 2, n - span));
+    const x0 = 70, n = events.length, cur = opts.cur ?? -1, from = opts.from ?? cur;
+    const span = opts.window || 12; const start = Math.max(0, Math.min(from - 1, n - span));
     const vis = events.slice(start, start + span), dx = (W - x0 - 20) / Math.max(span, 1);
     vis.forEach((ev, j) => {
       const i = start + j, x = x0 + dx * (j + 0.5);
+      const closeG = from >= 0 && i < from && opts.past !== false; if (closeG) s += `<g opacity=".28">`;
       const col = i === cur ? '#3a86ff' : ev.cls === 'ok' ? '#1fa971' : ev.cls === 'bad' ? '#e5484d' : ink;
       if (i === cur) s += `<rect x="${x - dx / 2 + 2}" y="10" width="${dx - 4}" height="${H - 20}" rx="8" fill="#3a86ff" fill-opacity=".12"/>`;
-      if (!ev.notes.length) { s += `<text x="${x}" y="${top + 2.6 * gap}" text-anchor="middle" font-size="26" fill="${col}">${ev.dur >= 2 ? '▬' : '𝄽'}</text>`; return; }
+      if (!ev.notes.length) { s += `<text x="${x}" y="${top + 2.6 * gap}" text-anchor="middle" font-size="26" fill="${col}">${ev.dur >= 2 ? '▬' : '𝄽'}</text>`; if (closeG) s += '</g>'; return; }
       ev.notes.forEach(m => {
         const st = STEP(m), yy = y(st);
         for (let l = bottomLineStep - 2; l >= st; l -= 2) s += `<line x1="${x - 11}" x2="${x + 11}" y1="${y(l)}" y2="${y(l)}" stroke="${ink}"/>`;
@@ -191,13 +192,14 @@ const P = (() => {
       });
       if (opts.letters !== false) s += `<text x="${x}" y="${H - 12}" text-anchor="middle" font-size="13" fill="${col}">${ev.notes.map(m => name(m, false)).join('+')}</text>`;
       if (ev.chord) s += `<text x="${x}" y="22" text-anchor="middle" font-size="13" font-weight="600" fill="#b0306a">${ev.chord}</text>`;
+      if (closeG) s += '</g>';
     });
     svg.innerHTML = s.replace(/^<svg[^>]*>/, '');
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   }
 
   // ---------- akordy i parser ----------
-  const CHORD = { '': [0,4,7], m: [0,3,7], '7': [0,4,7,10], maj7: [0,4,7,11], m7: [0,3,7,10], dim: [0,3,6], sus4: [0,5,7], sus2: [0,2,7], aug: [0,4,8] };
+  const CHORD = { '': [0,4,7], m: [0,3,7], '7': [0,4,7,10], maj7: [0,4,7,11], m7: [0,3,7,10], dim: [0,3,6], sus4: [0,5,7], sus2: [0,2,7], aug: [0,4,8], '6': [0,4,7,9], m6: [0,3,7,9], dim7: [0,3,6,9], m7b5: [0,3,6,10], '7sus4': [0,5,7,10], add9: [0,4,7,14], madd9: [0,3,7,14], '9': [0,4,7,10,14], m9: [0,3,7,10,14], maj9: [0,4,7,11,14], '11': [0,7,10,14,17], m11: [0,3,7,10,14,17], '13': [0,4,10,14,21], '7b9': [0,4,7,10,13], '7#9': [0,4,7,10,15] };
   function chord(sym, base = 48) { // "Am", "G7", "F#m", "Bb"
     const r = /^([A-H])([#b]?)(.*)$/.exec(sym); if (!r) return [];
     let root = LET[r[1]] + (r[2] === '#' ? 1 : r[2] === 'b' ? -1 : 0); root = (root + 12) % 12;

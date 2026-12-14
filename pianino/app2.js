@@ -7,6 +7,9 @@ const EX = [
  {id:'scale',t:'Gamy',d:'Gamy durowe, molowe i pentatoniki z podpowiedzią palcowania.'},
  {id:'chord',t:'Akordy',d:'Losowy akord – zagraj wszystkie jego dźwięki naraz.'},
  {id:'rhythm',t:'Rytm',d:'Wystukaj wzór rytmiczny razem z metronomem.'},
+ {id:'prog',t:'Progresje we wszystkich tonacjach',d:'ii–V–I, i–VI–III–VII i inne – zagraj je w losowej tonacji.',adv:1},
+ {id:'chordear',t:'Słuch: rodzaj akordu',d:'Usłysz akord i rozpoznaj: dur, moll, maj7, m7, 7, dim, sus…',adv:1},
+ {id:'sight',t:'Czytanie fraz (a vista)',d:'Fraza 8 nut na pięciolinii – zagraj ją jak najszybciej i bez błędów.',adv:1},
 ];
 const rand = a => a[Math.floor(Math.random() * a.length)];
 const PCN = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
@@ -15,7 +18,7 @@ const SCALES = {dur:[0,2,4,5,7,9,11],'moll naturalna':[0,2,3,5,7,8,10],'moll har
 function viewEx(el, arg) {
   if (arg && EX.find(e => e.id === arg)) return exercise(el, arg);
   el.innerHTML = `<h2>Ćwiczenia</h2><p class="muted">Codzienna rozgrzewka: 2–3 ćwiczenia po kilka minut. Rekordy zapisują się automatycznie.</p>
-  <div class="grid">${EX.map(e => `<button class="card" data-id="${e.id}"><h3>${e.t}</h3><small>${e.d}</small>${ST.ex[e.id] ? `<small class="done">Rekord: ${ST.ex[e.id]}</small>` : ''}</button>`).join('')}</div>`;
+  ${[['Zaawansowane', EX.filter(e => e.adv)], ['Podstawowe', EX.filter(e => !e.adv)]].map(([h, list]) => `<h3 style="margin-top:18px">${h}</h3><div class="grid">${list.map(e => `<button class="card" data-id="${e.id}"><h3>${e.t}</h3><small>${e.d}</small>${ST.ex[e.id] ? `<small class="done">Rekord: ${ST.ex[e.id]}</small>` : ''}</button>`).join('')}</div>`).join('')}`;
   el.querySelectorAll('.card').forEach(b => b.onclick = () => go('cwiczenia', b.dataset.id));
   defRange();
 }
@@ -31,8 +34,51 @@ function exercise(el, id) {
   const ok = (msg = 'Dobrze!') => { good++; all++; streak++; if (streak > best) { best = streak; ST.ex[id] = best; save(); } fb.className = 'fb ok'; fb.textContent = msg; score(); };
   const bad = msg => { all++; streak = 0; fb.className = 'fb bad'; fb.textContent = msg; score(); };
   score();
-  ({ find, read, ear, echo, scale, chord, rhythm })[id]();
+  ({ find, read, ear, echo, scale, chord, rhythm, prog, chordear, sight })[id]();
 
+  function prog() {
+    svg.style.display = 'none'; range([48, 84]);
+    const PR = { 'ii–V–I (jazz)': ['ii7', 'V7', 'Imaj7'], 'I–V–vi–IV (pop)': ['I', 'V', 'vi', 'IV'], 'vi–IV–I–V (ballada)': ['vi', 'IV', 'I', 'V'], 'I–vi–ii–V (turnaround)': ['I', 'vi7', 'ii7', 'V7'],
+      'i–VI–III–VII (moll, hip-hop)': ['i', 'VI', 'III', 'VII'], 'i–iv–V–i (moll harmoniczny)': ['i', 'iv', 'V', 'i'], 'i–VI–iv–V (filmowo)': ['i', 'VI', 'iv', 'V'], 'ii9–V13–Imaj9 (neo-soul)': ['ii9', 'V13', 'Imaj9'], 'I–bVII–IV (rock, zapożyczenie)': ['I', 'bVII', 'IV'] };
+    const RN = { I: [0, ''], ii: [2, 'm'], iii: [4, 'm'], IV: [5, ''], V: [7, ''], vi: [9, 'm'], ii7: [2, 'm7'], V7: [7, '7'], Imaj7: [0, 'maj7'], vi7: [9, 'm7'], ii9: [2, 'm9'], V13: [7, '13'], Imaj9: [0, 'maj9'], bVII: [10, ''], i: [0, 'm'], iv: [5, 'm'], VI: [8, ''], III: [3, ''], VII: [10, ''] };
+    const FL = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+    opts.innerHTML = `<label>Progresja <select id="o1">${Object.keys(PR).map(k => `<option>${k}</option>`).join('')}</select></label><label>Tonacja <select id="o2"><option value="r">losowa</option>${FL.map((n, i) => `<option value="${i}">${n}</option>`).join('')}</select></label><label><input type="checkbox" id="o3"> Pokazuj nazwy akordów</label>`;
+    let chs = [], pos = 0, key = 0, deg = [];
+    const show = () => { tg.textContent = `${FL[key]}${deg[0] === 'i' ? 'm' : ''}: ` + deg.map((d, i) => i < pos ? '✓' : i === pos ? `[${$('#o3').checked ? chs[i] : d}]` : ($('#o3').checked ? chs[i] : d)).join(' – '); };
+    const nx = () => { key = $('#o2').value === 'r' ? Math.floor(Math.random() * 12) : +$('#o2').value; deg = PR[$('#o1').value]; chs = deg.map(d => FL[(key + RN[d][0]) % 12] + RN[d][1]); pos = 0; show(); fb.className = 'fb'; fb.textContent = 'Zagraj akordy po kolei (kwinta opcjonalna w akordach 4+ dźwięków).';
+      btns.innerHTML = '<button class="btn alt" id="dm">▶ Posłuchaj</button><button class="btn alt" id="sk">Podpowiedź</button>';
+      $('#dm').onclick = () => { const t = P.now(); chs.forEach((c, i) => P.chord(c, 55).forEach(m => P.voice(m, t + i * 0.9, 0.85, 0.6))); };
+      $('#sk').onclick = () => { P.KB.cls('hint', P.chord(chs[pos], 55)); fb.textContent = `${chs[pos]} = ${P.chord(chs[pos], 55).map(m => P.name(m, false)).join(' ')}`; }; };
+    opts.onchange = nx; nx();
+    listen(t => { if (t !== 'down' || pos >= chs.length) return; const need = needPcs(chs[pos], true), have = new Set([...P.held].map(x => x % 12));
+      if (need.every(x => have.has(x))) { pos++; P.KB.cls('hint', []); show(); if (pos === chs.length) { ok(`Progresja w ${FL[key]} zagrana!`); setTimeout(nx, 1200); } } });
+  }
+  function chordear() {
+    svg.style.display = 'none'; defRange();
+    const Q = [['dur', ''], ['moll', 'm'], ['zmniejszony', 'dim'], ['zwiększony', 'aug'], ['sus4', 'sus4'], ['sus2', 'sus2'], ['7 (dominantowy)', '7'], ['maj7', 'maj7'], ['m7', 'm7'], ['m7b5', 'm7b5'], ['dim7', 'dim7'], ['9', '9'], ['m9', 'm9'], ['maj9', 'maj9']];
+    opts.innerHTML = `<label>Zestaw <select id="o1"><option value="4">Trójdźwięki (dur, moll, dim, aug)</option><option value="6">+ sus</option><option value="11">+ septymowe</option><option value="14">+ nony (9)</option></select></label><label>Sposób <select id="o2"><option value="b">Razem</option><option value="a">Arpeggio</option></select></label>`;
+    let cur, root;
+    const play = () => { const n = P.chord(PCN[root] + cur[1], 52), t = P.now(); n.forEach((m, i) => P.voice(m, t + ($('#o2').value === 'a' ? i * 0.28 : 0), 1.4, 0.6)); };
+    const nx = () => { const set = Q.slice(0, +$('#o1').value); cur = rand(set); root = Math.floor(Math.random() * 12); tg.textContent = '?';
+      btns.innerHTML = '<button class="btn y" id="rep">▶ Zagraj ponownie</button>' + set.map((q, i) => `<button class="btn alt" data-i="${i}">${q[0]}</button>`).join('');
+      $('#rep').onclick = play; btns.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (set[+b.dataset.i] === cur) { ok(`Tak – ${PCN[root]}${cur[1]}`); P.KB.cls('hint', P.chord(PCN[root] + cur[1], 52)); setTimeout(() => { P.KB.cls('hint', []); nx(); }, 1300); } else bad('Nie – posłuchaj jeszcze raz'); });
+      setTimeout(play, 300); };
+    opts.onchange = nx; nx();
+  }
+  function sight() {
+    opts.innerHTML = `<label>Klucz <select id="o1"><option value="t">Wiolinowy</option><option value="b">Basowy</option></select></label><label>Trudność <select id="o2"><option value="1">Kroki, białe</option><option value="2" selected>Skoki do kwinty, białe</option><option value="3">Skoki i znaki chromatyczne</option></select></label>`;
+    let ph = [], pos = 0, t0 = 0, errs = 0;
+    const draw = () => P.staff(svg, ph.map((m, i) => ({ notes: [m], dur: 1, cls: i < pos ? 'ok' : '' })), { cur: pos, clef: $('#o1').value === 't' ? 'treble' : 'bass', window: 8, letters: false, past: false });
+    const nx = () => { const tr = $('#o1').value === 't', lv = +$('#o2').value, lo = tr ? 60 : 41, hi = tr ? 81 : 62;
+      const pool = []; for (let m = lo; m <= hi; m++) if (lv === 3 || !P.isBlack(m)) pool.push(m);
+      let j = Math.floor(pool.length / 2); ph = [];
+      for (let i = 0; i < 8; i++) { const st = lv === 1 ? rand([-1, 1, -2, 2]) : lv === 2 ? rand([-1, 1, -2, 2, -3, 3, -4, 4]) : rand([-1, 1, -2, 2, -3, 3, -5, 5, -7, 7]); j = Math.max(0, Math.min(pool.length - 1, j + (i ? st : 0))); ph.push(pool[j]); }
+      pos = 0; errs = 0; t0 = 0; tg.textContent = ''; P.KB.range(tr ? 48 : 36, tr ? 84 : 72); draw(); fb.className = 'fb'; fb.textContent = 'Czas liczy się od pierwszej nuty. Nazwy nut są ukryte.'; };
+    opts.onchange = nx; nx();
+    listen((t, m) => { if (t !== 'down' || pos >= ph.length) return; if (!t0) t0 = P.now();
+      if (m === ph[pos]) { pos++; draw(); if (pos === ph.length) { const s = (P.now() - t0).toFixed(1); errs ? bad(`Zagrane w ${s} s, pomyłek: ${errs}`) : ok(`Bez błędów w ${s} s!`); setTimeout(nx, 1500); } }
+      else { errs++; P.KB.flash(m, 'wrong'); fb.className = 'fb bad'; fb.textContent = `To ${P.name(m)} – spójrz jeszcze raz na nutę`; } });
+  }
   function find() {
     svg.style.display = 'none'; defRange(); let cur;
     opts.innerHTML = `<label>Zakres <select id="o1"><option value="w">Tylko białe</option><option value="a">Białe i czarne</option></select></label>`;
@@ -100,15 +146,15 @@ function exercise(el, id) {
   }
   function chord() {
     svg.style.display = 'none'; range([48, 72]);
-    opts.innerHTML = `<label>Rodzaj <select id="o1"><option value="0">Dur (białe toniki)</option><option value="1">Dur i moll</option><option value="2">Wszystkie tonacje dur/moll</option><option value="3">+ septymowe</option></select></label><label><input type="checkbox" id="o2"> Podpowiedź na klawiszach</label>`;
+    opts.innerHTML = `<label>Rodzaj <select id="o1"><option value="0">Dur (białe toniki)</option><option value="1">Dur i moll</option><option value="2">Wszystkie tonacje dur/moll</option><option value="3">+ septymowe</option><option value="4">Rozszerzone: 9, sus, add9, dim7, m7b5</option></select></label><label><input type="checkbox" id="o2"> Podpowiedź na klawiszach</label>`;
     let cur;
     const nx = () => { const lv = +$('#o1').value, roots = lv < 2 ? ['C','D','E','F','G','A','B'] : ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
-      const types = [[''], ['', 'm'], ['', 'm'], ['', 'm', '7', 'maj7', 'm7']][lv]; let c; do c = rand(roots) + rand(types); while (c === cur); cur = c;
+      const types = [[''], ['', 'm'], ['', 'm'], ['', 'm', '7', 'maj7', 'm7'], ['m7', 'maj7', '7', 'm9', 'maj9', '9', 'add9', 'sus2', 'sus4', '7sus4', 'dim7', 'm7b5', '6', 'm6']][lv]; let c; do c = rand(roots) + rand(types); while (c === cur); cur = c;
       tg.textContent = plChord(cur); P.KB.cls('hint', $('#o2').checked ? P.chord(cur, 60) : []);
       btns.innerHTML = '<button class="btn alt" id="dm">▶ Jak brzmi?</button><button class="btn alt" id="sk">Pokaż dźwięki</button>';
       $('#dm').onclick = () => P.chord(cur, 60).forEach(m => P.voice(m, null, 1.2)); $('#sk').onclick = () => { P.KB.cls('hint', P.chord(cur, 60)); fb.className = 'fb'; fb.textContent = P.chord(cur, 60).map(m => P.name(m, false)).join(' – '); }; };
     opts.onchange = nx; nx();
-    listen(t => { if (t !== 'down') return; const need = P.chord(cur).map(x => x % 12), have = new Set([...P.held].map(x => x % 12));
+    listen(t => { if (t !== 'down') return; const need = needPcs(cur, true), have = new Set([...P.held].map(x => x % 12));
       if (need.every(x => have.has(x))) { ok(`${plChord(cur)} = ${P.chord(cur, 60).map(m => P.name(m, false)).join(' ')}`); setTimeout(nx, 700); } });
   }
   function rhythm() {
@@ -140,8 +186,12 @@ const STYLES = {
  walc:{n:'Walc (I–IV–V–I)',prog:['I','IV','V7','I'],bpm:140,ts:3},
  moll:{n:'Smutny moll (i–VI–III–VII)',prog:['vi','IV','I','V'],bpm:84,ts:4,scale:'pentatonika moll',minor:true},
  epic:{n:'Filmowy (vi–IV–I–V wolno)',prog:['vi','vi','IV','IV','I','I','V','V'],bpm:66,ts:4,minor:true},
+ trap:{n:'Trap (moll, i–VI–III–VII)',prog:['vi','IV','I','V'],bpm:140,ts:4,scale:'moll harmoniczna',minor:true},
+ drill:{n:'Mroczny trap (i–i–VI–V, harm. moll)',prog:['vi','vi','IV','III7'],bpm:142,ts:4,scale:'moll harmoniczna',minor:true},
+ lofi:{n:'Lo-fi (ii9–V9–Imaj9–vi9)',prog:['ii9','V9','Imaj9','vi9'],bpm:80,ts:4,scale:'dur'},
+ neosoul:{n:'Neo-soul (IVmaj7–iii7–ii9–V13)',prog:['IVmaj7','iii7','ii9','V13'],bpm:86,ts:4,scale:'dur'},
 };
-const DEG = { I: [0, ''], ii: [2, 'm'], iii: [4, 'm'], IV: [5, ''], V: [7, ''], vi: [9, 'm'], I7: [0, '7'], IV7: [5, '7'], V7: [7, '7'], ii7: [2, 'm7'], Imaj7: [0, 'maj7'] };
+const DEG = { III7: [4, '7'], ii9: [2, 'm9'], V9: [7, '9'], Imaj9: [0, 'maj9'], vi9: [9, 'm9'], IVmaj7: [5, 'maj7'], iii7: [4, 'm7'], V13: [7, '13'], I: [0, ''], ii: [2, 'm'], iii: [4, 'm'], IV: [5, ''], V: [7, ''], vi: [9, 'm'], I7: [0, '7'], IV7: [5, '7'], V7: [7, '7'], ii7: [2, 'm7'], Imaj7: [0, 'maj7'] };
 const IDEAS = [
  'Zagraj tylko jedną nutę (tonikę) – ale w ciekawym rytmie. Rytm robi muzykę!',
  'Wymyśl motyw z 3 nut i powtórz go 4 razy, za każdym razem zmieniając jedną nutę.',
@@ -198,6 +248,18 @@ function viewFree(el) {
     if (k === 'boogie') { if (b) [0, 4, 7, 9, 10, 9, 7, 4].forEach((o, i) => v(root + o, t + i * sec / 2, sec / 2 * .9, .55)); if (c) [1.5, 3.5].forEach(x => ch.slice(1).forEach(m => v(m + 12, t + x * sec, sec * .4, .3))); }
     else if (k === 'walc') { if (b) v(root, t, sec * .9, .55); if (c) [1, 2].forEach(x => ch.forEach(m => v(m, t + x * sec, sec * .6, .28))); }
     else if (k === 'ballada' || k === 'epic') { if (b) v(root, t, sec * ts * .95, .5); if (c) [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => v([ch[0], ch[1], ch[2], ch[1] + 12, ch[2], ch[1], ch[0] + 12, ch[2]][i], t + i * sec / 2, sec, .26)); }
+    else if (k === 'trap' || k === 'drill') { // 808 + pad + hi-hat z rolkami
+      if (b) { v(root - 12 >= 24 ? root - 12 : root, t, sec * 1.4, .8); v(root - 12 >= 24 ? root - 12 : root, t + 2.5 * sec, sec * 1.2, .7); }
+      if (c) ch.forEach(m => v(m + 12, t, sec * ts * .95, .16));
+      if (d) { for (let i = 0; i < 16; i++) { const tt = t + i * sec / 4; if (i === 14 || i === 15) { P.drum(tt, 'h'); P.drum(tt + sec / 12, 'h'); P.drum(tt + sec / 6, 'h'); } else if (i % 2 === 0 || k === 'drill') P.drum(tt, 'h'); }
+        P.drum(t, 'k'); P.drum(t + 2.5 * sec, 'k'); P.drum(t + 2 * sec, 's'); if (k === 'drill') P.drum(t + 3.5 * sec, 's'); }
+      return; }
+    else if (k === 'lofi' || k === 'neosoul') { // swing, akordy 9 na offbeat
+      const sw = sec * (k === 'lofi' ? .6 : .55);
+      if (b) { v(root, t, sec * 1.4, .5); v(root, t + sec * 2 + sw, sec * .9, .45); }
+      if (c) [[0, 1.4], [1 + sw / sec, .5], [2 + sw / sec, 1.2]].forEach(([x, du]) => ch.forEach(m => v(m, t + x * sec, du * sec, .2)));
+      if (d) { for (let i = 0; i < ts; i++) { P.drum(t + i * sec, 'h'); P.drum(t + i * sec + sw, 'h'); } P.drum(t, 'k'); P.drum(t + 2 * sec + sw, 'k'); P.drum(t + sec, 's'); P.drum(t + 3 * sec, 's'); }
+      return; }
     else if (k === 'jazz') { if (b) [0, 1, 2, 3].forEach(i => v(root + [0, 4, 7, 9][i] - (i === 3 ? 0 : 0), t + i * sec, sec * .9, .5)); if (c) [[0, .6], [1.5, .4], [3, .4]].forEach(([x, du]) => ch.slice(1).concat(ch[0] + 12).forEach(m => v(m, t + x * sec, du * sec, .25))); }
     else if (k === 'blues') { if (b) [0, 7, 9, 7].forEach((o, i) => { v(root + o, t + i * sec, sec * .6, .5); v(root + o, t + (i + 2 / 3) * sec, sec * .3, .35); }); if (c) [0, 2].forEach(x => ch.forEach(m => v(m, t + (x + 1) * sec, sec * .5, .25))); }
     else { if (b) [0, 2.5, 3].forEach((x, i) => v(root + (i === 2 ? 12 : 0), t + x * sec, sec * .5, .5)); if (c) [0, 1, 2, 3].forEach(x => ch.forEach(m => v(m, t + x * sec, sec * .45, .22))); }

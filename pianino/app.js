@@ -1,7 +1,9 @@
 // Aplikacja: stan, plan nauki, lekcje, utwory
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LV = ['', 'Start', 'Łatwy', 'Średni', 'Średnio-zaawansowany', 'Zaawansowany'];
+const LV = ['', 'Start', 'Łatwy', 'Średni', 'Średnio-zaawansowany', 'Zaawansowany', 'Ekspert'];
+// dźwięki (klasy wysokości) wymagane w akordzie; noFifth: kwinta opcjonalna (akordy 4+ dźwięków)
+const needPcs = (sym, noFifth) => { const n = P.chord(sym), r = n[0] % 12; return [...new Set(n.map(x => x % 12))].filter(pc => !(noFifth && n.length >= 4 && (pc - r + 12) % 12 === 7)); };
 const plChord = c => c;
 const ST = (() => { let d = {}; try { d = JSON.parse(localStorage.getItem('pianino') || '{}'); } catch (e) {} d.les ||= {}; d.songs ||= {}; d.ex ||= {}; return d; })();
 const save = () => { try { localStorage.setItem('pianino', JSON.stringify(ST)); } catch (e) {} };
@@ -36,7 +38,7 @@ function viewStart(el) {
   el.innerHTML = `
   <div class="prog">
    <div>Lekcje<b>${lDone}/${LESSONS.length}</b><div class="bar"><i style="width:${lDone / LESSONS.length * 100}%"></i></div></div>
-   <div>Utwory zagrane<b>${sDone}/${SONGS.length}</b><div class="bar"><i style="width:${sDone}%"></i></div></div>
+   <div>Utwory zagrane<b>${sDone}/${SONGS.length}</b><div class="bar"><i style="width:${sDone / SONGS.length * 100}%"></i></div></div>
    <div>Gwiazdki<b>${stars}/${SONGS.length * 3}</b><div class="bar"><i style="width:${stars / SONGS.length / 3 * 100}%"></i></div></div>
    <div>Rekord w czytaniu nut<b>${ST.ex.read || 0}</b>poprawnych z rzędu</div>
   </div>
@@ -64,8 +66,13 @@ const suggest = () => SONGS.find(s => !ST.songs[s.id]) || SONGS[99];
 // ---------- widok: lekcje ----------
 function viewLessons(el, arg) {
   if (arg != null && LESSONS[arg]) return lesson(el, +arg);
-  el.innerHTML = `<h2>Lekcje</h2><p class="muted">Przejdź je po kolei – każda kończy się krótkim zadaniem na klawiaturze.</p>
-  <div class="grid">${LESSONS.map((l, i) => `<button class="card" data-i="${i}"><small>Lekcja ${i + 1} ${ST.les[i] ? '<span class="done">✓ ukończona</span>' : ''}</small><h3>${esc(l.t)}</h3><small>${esc(l.d)}</small></button>`).join('')}</div>`;
+  const card = i => { const l = LESSONS[i]; return `<button class="card" data-i="${i}"><small>Lekcja ${i + 1} ${ST.les[i] ? '<span class="done">✓ ukończona</span>' : ''}</small><h3>${esc(l.t)}</h3><small>${esc(l.d)}</small></button>`; };
+  const basic = LESSONS.map((l, i) => i).filter(i => !LESSONS[i].adv), adv = LESSONS.map((l, i) => i).filter(i => LESSONS[i].adv);
+  el.innerHTML = `<h2>Lekcje</h2><div class="row" style="justify-content:space-between"><p class="muted" style="margin:0">Podstawy po kolei, potem lekcje zaawansowane. Każda kończy się zadaniem na klawiaturze.</p>
+  <button class="btn alt" id="skipb">Znam już podstawy – zaznacz je jako ukończone</button></div>
+  <h3 style="margin-top:20px">Zaawansowane: harmonia, voicingi, improwizacja</h3><div class="grid">${adv.map(card).join('')}</div>
+  <h3 style="margin-top:24px">Podstawy</h3><div class="grid">${basic.map(card).join('')}</div>`;
+  $('#skipb').onclick = () => { basic.forEach(i => ST.les[i] = 1); save(); viewLessons(el); };
   el.querySelectorAll('.card').forEach(b => b.onclick = () => go('lekcje', b.dataset.i));
   defRange();
 }
@@ -103,7 +110,7 @@ function lesson(el, i) {
     draw();
     $('#ldemo').onclick = () => { const t = P.now(); cs.forEach((c, j) => P.chord(c, 60).forEach(m => P.voice(m, t + j * 1, 0.9))); };
     $('#lreset').onclick = () => { pos = 0; fb.textContent = ''; draw(); };
-    listen(ty => { if (ty !== 'down' || pos >= cs.length) return; const need = P.chord(cs[pos]).map(x => x % 12); const have = new Set([...P.held].map(x => x % 12));
+    listen(ty => { if (ty !== 'down' || pos >= cs.length) return; const need = needPcs(cs[pos], T.noFifth); const have = new Set([...P.held].map(x => x % 12));
       if (need.every(x => have.has(x))) { pos++; fb.className = 'fb ok'; fb.textContent = 'Dobrze!'; if (pos === cs.length) win(); draw(); } });
   } else if (T.type === 'any') {
     let n = 0; range([60, 84]); P.KB.cls('sc', new Set(Array.from({ length: 60 }, (_, k) => k + 36).filter(m => T.pcs.includes(m % 12))));
@@ -143,8 +150,8 @@ function staffEvents(B, h) { // dla pięciolinii: zdarzenia jednej ręki z pauza
 let songFilter = { l: 0, q: '' };
 function viewSongs(el, arg) {
   if (arg) { const s = SONGS.find(s => s.id === arg); if (s) return player(el, s); }
-  el.innerHTML = `<h2>100 utworów</h2><p class="muted">Pięć poziomów po 20 utworów: melodie ludowe i klasyczne z domeny publicznej oraz etiudy pisane pod naukę. Gwiazdki zdobywasz w trybie „W tempie”.</p>
-  <div class="row" style="margin-bottom:14px"><div class="tabs2" id="lvls">${[0, 1, 2, 3, 4, 5].map(l => `<button class="btn alt" aria-pressed="${songFilter.l === l}" data-l="${l}">${l ? l + '. ' + LV[l] : 'Wszystkie'}</button>`).join('')}</div>
+  el.innerHTML = `<h2>${SONGS.length} utworów</h2><p class="muted">Sześć poziomów po 20 utworów: melodie ludowe i klasyczne z domeny publicznej oraz etiudy pisane pod naukę. Poziom 6 (Ekspert) to style bliskie produkcji: hip-hop, trap, lo-fi, neo-soul, gospel, jazz. Gwiazdki zdobywasz w trybie „W tempie”.</p>
+  <div class="row" style="margin-bottom:14px"><div class="tabs2" id="lvls">${[0, 1, 2, 3, 4, 5, 6].map(l => `<button class="btn alt" aria-pressed="${songFilter.l === l}" data-l="${l}">${l ? l + '. ' + LV[l] : 'Wszystkie'}</button>`).join('')}</div>
   <input id="q" type="search" placeholder="Szukaj tytułu…" value="${esc(songFilter.q)}" style="min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 12px;background:var(--bg);color:var(--ink);flex:1 1 200px"></div>
   <div class="grid" id="slist"></div>`;
   const draw = () => {
@@ -168,7 +175,7 @@ function player(el, s) {
    <div class="row">
     <label>Tryb <select id="mode"><option value="learn">Nauka – czeka na Ciebie</option><option value="tempo">W tempie – na gwiazdki</option><option value="listen">Posłuchaj</option></select></label>
     <label>Ręce <select id="hand"><option value="right">Prawa</option>${hasL || B.chords.length ? `<option value="left">Lewa${hasL ? '' : ' (akordy)'}</option><option value="both">Obie</option>` : ''}</select></label>
-    <label>Tempo <input id="tempo" type="range" min="40" max="120" step="5" value="${s.l >= 4 ? 70 : 100}"> <span id="tv"></span></label>
+    <label>Tempo <input id="tempo" type="range" min="40" max="150" step="5" value="100"> <span id="tv"></span></label>
     <label><input type="checkbox" id="acc" checked> Graj drugą rękę za mnie</label>
     <label><input type="checkbox" id="met"> Metronom</label>
    </div>
@@ -182,10 +189,12 @@ function player(el, s) {
   const tv = () => $('#tv').textContent = Math.round(s.bpm * $('#tempo').value / 100) + ' BPM'; $('#tempo').oninput = tv; tv();
   range(B.evs.map(e => e.m).concat(B.chords.length ? [48, 59] : []));
   const RS = staffEvents(B, 'r'), LS = hasL ? staffEvents(B, 'l') : [];
-  const draw = (t) => {
-    const ci = (arr) => { let k = -1; arr.forEach((e, j) => { if (e.t <= t + 1e-3) k = j; }); return k; };
-    P.staff($('#st1'), RS, { cur: ci(RS), window: 12 });
-    if (hasL) P.staff($('#st2'), LS, { cur: ci(LS), clef: 'bass', window: 12 });
+  const draw = (t, tol = 0.001) => { // podświetl NASTĘPNĄ nutę do zagrania (pierwszą nieminiętą), nie ostatnią zagraną
+    const ci = (arr) => { let k = arr.findIndex(e => e.notes.length && e.t >= t - tol); if (k < 0) k = arr.length;
+      // w trybie nauki podświetl tylko nuty grane TERAZ; w tempie – najbliższą nadchodzącą
+      const hl = tol < 0.01 ? (arr[k] && Math.abs(arr[k].t - t) < 0.01 ? k : -1) : k; return { cur: hl, from: k }; };
+    P.staff($('#st1'), RS, { ...ci(RS), window: 12 });
+    if (hasL) P.staff($('#st2'), LS, { ...ci(LS), clef: 'bass', window: 12 });
   };
   draw(0);
   let run = null; const fb = $('#sfb');
@@ -248,7 +257,7 @@ function playRun(s, B, o) {
     if (cand) { if (cand.left.delete(m)) got++; else if (cand.pcl && cand.pcl.delete(m % 12)) got++; P.KB.flash(m, 'good'); }
     else { wrong++; P.KB.flash(m, 'wrong'); } });
   o.fb.className = 'fb'; o.fb.textContent = o.mode === 'tempo' ? 'Odliczanie…' : 'Słuchaj i patrz na podświetlenia';
-  const tick = () => { const bt = (c.currentTime - t0) / sec; o.draw(Math.max(0, bt));
+  const tick = () => { const bt = (c.currentTime - t0) / sec; o.draw(Math.max(0, bt), 0.2);
     o.bar.style.width = Math.max(0, Math.min(100, bt / B.total * 100)) + '%';
     if (listenMode) { const now = B.evs.filter(e => e.t <= bt && e.t + e.d > bt).map(e => e.m); P.KB.cls('hint', now); }
     else { const up = need.find(st => st.t + 0.3 > bt); P.KB.cls('hint', up ? (up.notes.length ? up.notes : P.chord(up.sym, 48)) : []); if (bt > 0 && o.mode === 'tempo') o.fb.textContent = `Trafione: ${got}/${total}`; }
