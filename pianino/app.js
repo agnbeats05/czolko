@@ -123,6 +123,7 @@ function lesson(el, i) {
 
 // ---------- utwory: budowa zdarzeń ----------
 function build(song) {
+  if (song.evs) return { evs: song.evs, chords: [], total: Math.max(...song.evs.map(e => e.t + e.d)), spb: 1 };
   const spb = 1; const evs = []; let t = 0;
   P.parse(song.rh).forEach(e => { e.notes.forEach(m => evs.push({ t, m, d: e.dur, h: 'r' })); t += e.dur; });
   let total = t; t = 0;
@@ -149,7 +150,7 @@ function staffEvents(B, h) { // dla pięciolinii: zdarzenia jednej ręki z pauza
 // ---------- widok: utwory ----------
 let songFilter = { l: 0, q: '' };
 function viewSongs(el, arg) {
-  if (arg) { const s = SONGS.find(s => s.id === arg); if (s) return player(el, s); }
+  if (arg) { const s = SONGS.find(s => s.id === arg) || mySongs().find(s => s.id === arg); if (s) return player(el, s); }
   el.innerHTML = `<h2>${SONGS.length} utworów</h2><p class="muted">Sześć poziomów po 20 utworów: melodie ludowe i klasyczne z domeny publicznej oraz etiudy pisane pod naukę. Poziom 6 (Ekspert) to style bliskie produkcji: hip-hop, trap, lo-fi, neo-soul, gospel, jazz. Gwiazdki zdobywasz w trybie „W tempie”.</p>
   <div class="row" style="margin-bottom:14px"><div class="tabs2" id="lvls">${[0, 1, 2, 3, 4, 5, 6].map(l => `<button class="btn alt" aria-pressed="${songFilter.l === l}" data-l="${l}">${l ? l + '. ' + LV[l] : 'Wszystkie'}</button>`).join('')}</div>
   <input id="q" type="search" placeholder="Szukaj tytułu…" value="${esc(songFilter.q)}" style="min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 12px;background:var(--bg);color:var(--ink);flex:1 1 200px"></div>
@@ -162,13 +163,13 @@ function viewSongs(el, arg) {
   };
   $('#lvls').onclick = e => { const b = e.target.closest('button'); if (!b) return; songFilter.l = +b.dataset.l; $('#lvls').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); };
   $('#q').oninput = e => { songFilter.q = e.target.value; draw(); };
-  draw(); defRange();
+  draw(); defRange(); myPanel(el);
 }
 
 function player(el, s) {
   const B = build(s), hasL = B.evs.some(e => e.h === 'l'), idx = SONGS.indexOf(s);
   el.innerHTML = `<button class="btn alt" id="back">← Lista utworów</button>
-  <div class="row" style="margin-top:14px;justify-content:space-between"><div><small class="muted"><span class="lvl">${s.l}</span>${LV[s.l]} · nr ${idx + 1} · ${esc(s.a)}</small><h2 style="margin:.2em 0">${esc(s.t)}</h2></div><div class="stars" style="font-size:28px">${'★'.repeat(ST.songs[s.id] || 0)}${'☆'.repeat(3 - (ST.songs[s.id] || 0))}</div></div>
+  <div class="row" style="margin-top:14px;justify-content:space-between"><div><small class="muted"><span class="lvl">${s.l}</span>${s.my ? 'Mój utwór' : `${LV[s.l]} · nr ${idx + 1}`} · ${esc(s.a)}</small><h2 style="margin:.2em 0">${esc(s.t)}</h2></div><div class="stars" style="font-size:28px">${'★'.repeat(ST.songs[s.id] || 0)}${'☆'.repeat(3 - (ST.songs[s.id] || 0))}</div></div>
   ${s.tip ? `<p class="muted">${esc(s.tip)}</p>` : ''}
   <svg class="staff" id="st1"></svg>${hasL ? '<svg class="staff" id="st2" style="margin-top:8px"></svg>' : ''}
   <div class="panel">
@@ -180,7 +181,7 @@ function player(el, s) {
     <label><input type="checkbox" id="met"> Metronom</label>
    </div>
    <div class="row" style="margin-top:12px"><button class="btn y" id="play">▶ Start</button><button class="btn alt" id="stop">■ Stop</button>
-   ${idx > 0 ? '<button class="btn alt" id="prevS">← Poprzedni</button>' : ''}${idx < SONGS.length - 1 ? '<button class="btn alt" id="nextS">Następny →</button>' : ''}</div>
+   ${idx > 0 ? '<button class="btn alt" id="prevS">← Poprzedni</button>' : ''}${idx >= 0 && idx < SONGS.length - 1 ? '<button class="btn alt" id="nextS">Następny →</button>' : ''}</div>
    <div class="fb" id="sfb" style="margin-top:10px"></div><div class="bar"><i id="sbar"></i></div>
   </div>`;
   $('#back').onclick = () => go('utwory');
