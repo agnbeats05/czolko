@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Czółko z Wikipedii</title>
+<meta name="claude:search" content="Gra w czółko (20 pytań): losowane jest hasło z listy popularnych artykułów polskiej Wikipedii, a gracz zadaje pytania tak/nie, na które odpowiada Claude, aż zgadnie. Jest też klasyczny tryb ze znajomymi z hasłem na czole i minutnikiem. Żółto-różowa, wesoła plansza z licznikiem pytań i podpowiedziami.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffcc29,#1d1630);--card:light-dark(#fff,#2b2245);--ink:light-dark(#1d1630,#f6f1ff);--mute:light-dark(#5b5470,#b9b0d4);--acc:#ff4f7b;--yes:#1fa86b;--no:#e0393e;--mid:#f0902a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font:800 clamp(34px,7vw,52px)/1.05 "Baloo 2",system-ui,sans-serif;margin:8px 0 4px}
+h2{font:800 24px/1.1 "Baloo 2",system-ui,sans-serif;margin:0 0 10px}
+p.lead{margin:0 0 18px;opacity:.85}
+.card{background:var(--card);border-radius:22px;padding:20px;box-shadow:0 6px 0 rgba(0,0,0,.18);margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:700 16px Nunito,system-ui,sans-serif;min-height:46px;padding:0 18px;border:0;border-radius:14px;background:var(--ink);color:var(--card);cursor:pointer}
+button.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+button.acc{background:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,label.opt:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text]{font:16px Nunito,system-ui,sans-serif;min-height:46px;padding:0 14px;border-radius:14px;border:2px solid var(--mute);background:transparent;color:var(--ink);flex:1}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;box-shadow:inset 0 0 0 2px var(--mute);cursor:pointer;flex:1 1 220px}
+label.opt:has(input:checked){box-shadow:inset 0 0 0 3px var(--acc)}
+label.opt:has(input:disabled){opacity:.5;cursor:default}
+label.opt input{margin-top:5px;accent-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;gap:6px;align-items:center;padding:6px 12px;border-radius:99px;box-shadow:inset 0 0 0 2px var(--mute);cursor:pointer;min-height:40px}
+.chips label:has(input:checked){box-shadow:inset 0 0 0 3px var(--acc)}
+.chips input{accent-color:var(--acc)}
+.small{font-size:14px;color:var(--mute)}
+.hidden{display:none!important}
+.stats{display:flex;flex-wrap:wrap;gap:16px;font-weight:700}
+.log{display:flex;flex-direction:column;gap:8px;margin:14px 0;max-height:46vh;overflow:auto}
+.qa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:light-dark(#f4f1fa,#362c55)}
+.qa small{grid-column:1/-1;color:var(--mute)}
+.badge{font:800 15px "Baloo 2",sans-serif;padding:2px 12px;border-radius:99px;color:#fff;background:var(--mid);white-space:nowrap}
+.badge.TAK{background:var(--yes)}.badge.NIE{background:var(--no)}
+.forehead{display:grid;place-items:center;text-align:center;min-height:56vh;background:var(--acc);color:#fff;border-radius:22px;padding:20px}
+.forehead b{font:800 clamp(36px,9vw,76px)/1.05 "Baloo 2",sans-serif;overflow-wrap:anywhere}
+.forehead p{margin:10px 0 0;font-size:17px;opacity:.9}
+.timer{font:800 32px "Baloo 2",sans-serif}
+.err{color:var(--no);font-weight:700;margin:0}
+a{color:inherit}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s}@keyframes pop{from{transform:scale(.9);opacity:0}}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Czółko z Wikipedii</h1>
+  <p class="lead">Losujemy hasło z polskiej Wikipedii. Zadawaj pytania, na które da się odpowiedzieć „tak” albo „nie”, aż zgadniesz.</p>
+
+  <section id="setup" class="card">
+    <h2>Jak gramy?</h2>
+    <div class="row" style="margin-bottom:16px">
+      <label class="opt"><input type="radio" name="mode" value="ai" checked><span><b>Claude odpowiada</b><br><span class="small" id="aiNote">Grasz sam. Piszesz pytania, Claude zna hasło i odpowiada TAK / NIE.</span></span></label>
+      <label class="opt"><input type="radio" name="mode" value="friends"><span><b>Ze znajomymi</b><br><span class="small">Klasyczne czółko: przyłóż telefon do czoła, znajomi odpowiadają.</span></span></label>
+    </div>
+    <h2 style="font-size:20px">Kategorie</h2>
+    <div class="chips" id="cats" style="margin-bottom:16px"></div>
+    <div class="row"><button id="start" class="acc">Losuj hasło i graj</button><span id="setupMsg" class="small"></span></div>
+  </section>
+
+  <section id="ai" class="card hidden">
+    <div class="row" style="justify-content:space-between">
+      <div class="stats"><span>Pytania: <span id="qCount">0</span></span><span>Podpowiedzi: <span id="hCount">0</span></span></div>
+      <button class="alt" id="aiBack">Menu</button>
+    </div>
+    <div id="log" class="log" aria-live="polite"></div>
+    <form id="askForm" class="row">
+      <input id="q" type="text" placeholder="np. Czy to jest zwierzę?" autocomplete="off" maxlength="300">
+      <button id="askBtn" class="acc">Zapytaj</button>
+    </form>
+    <div class="row" style="margin-top:10px">
+      <button class="alt" id="hint">Podpowiedź</button>
+      <button class="alt" id="giveUp">Poddaję się</button>
+    </div>
+  </section>
+
+  <section id="fr" class="hidden">
+    <div class="card row" style="justify-content:space-between">
+      <div class="stats"><span>Zgadnięte: <span id="score">0</span></span><span class="timer" id="timer">60</span></div>
+      <button class="alt" id="frBack">Menu</button>
+    </div>
+    <div class="forehead pop"><div><b id="fhWord">…</b><p id="fhDesc"></p></div></div>
+    <div class="row" style="margin-top:14px">
+      <button class="acc" id="frOk" style="flex:1">Zgadnięte!</button>
+      <button id="frSkip" style="flex:1">Pomiń</button>
+    </div>
+  </section>
+
+  <section id="end" class="card hidden pop">
+    <h2 id="endTitle"></h2>
+    <p style="font:800 34px/1.1 'Baloo 2',sans-serif;margin:0 0 6px" id="endWord"></p>
+    <p class="small" id="endCat"></p>
+    <p><a id="endLink" href="https://pl.wikipedia.org">Czytaj na Wikipedii</a></p>
+    <div class="row"><button class="acc" id="again">Następne hasło</button><button class="alt" id="endMenu">Menu</button></div>
+  </section>
+  <p class="small">Hasła to tytuły popularnych artykułów polskiej Wikipedii. Odpowiedzi Claude mogą się czasem mylić.</p>
+</main>
+
+<script>
+{
+const WORDS = {
+  'Miasta': 'Warszawa,Kraków,Gdańsk,Wrocław,Poznań,Łódź,Zakopane,Toruń,Lublin,Szczecin,Katowice,Sopot,Częstochowa,Białystok,Rzeszów,Paryż,Londyn,Rzym,Berlin,Nowy Jork,Tokio,Wenecja,Barcelona,Praga,Wiedeń,Moskwa,Pekin,Kair,Sydney,Rio de Janeiro,Las Vegas,Amsterdam,Ateny,Jerozolima,Dubaj,Watykan,Lizbona,Budapeszt,Stambuł,Hollywood',
+  'Kraje i miejsca': 'Polska,Niemcy,Francja,Włochy,Hiszpania,Japonia,Chiny,Egipt,Brazylia,Australia,Kanada,Islandia,Grecja,Norwegia,Meksyk,Indie,Grenlandia,Madagaskar,Antarktyda,Sahara,Mount Everest,Morze Bałtyckie,Wisła,Tatry,Amazonka,Niagara,Bieszczady,Mazury,Ocean Spokojny,Himalaje,Księżyc,Mars,Słońce,Saturn,Droga Mleczna',
+  'Zwierzęta': 'Pies domowy,Kot domowy,Słoń afrykański,Żyrafa,Lew,Tygrys,Pingwin cesarski,Delfin,Rekin biały,Wieloryb,Koń,Krowa,Żubr,Bocian biały,Orzeł bielik,Sowa,Pszczoła miodna,Mrówka,Motyl,Pająk,Wąż,Krokodyl,Żółw,Kangur,Koala,Panda wielka,Niedźwiedź polarny,Wilk szary,Lis rudy,Jeż,Wiewiórka,Bóbr europejski,Ośmiornica,Meduza,Papuga,Flaming,Struś,Wielbłąd,Nietoperz,Ślimak,Dinozaury,Tyranozaur,Mamut',
+  'Jedzenie i rośliny': 'Pierogi,Bigos,Żurek,Pizza,Sushi,Hamburger,Czekolada,Kawa,Herbata,Chleb,Ser,Jabłko,Banan,Truskawka,Arbuz,Ziemniak,Pomidor,Marchew,Cebula,Czosnek,Grzyby,Miód,Lody,Pączek,Rosół,Spaghetti,Kebab,Popcorn,Dąb,Brzoza,Róża,Słonecznik,Kaktus,Bambus,Tulipan,Kasztanowiec',
+  'Przedmioty i technika': 'Rower,Samochód,Samolot,Helikopter,Statek,Pociąg,Tramwaj,Rakieta,Telefon komórkowy,Komputer,Internet,Telewizor,Lodówka,Pralka,Zegar,Okulary,Parasol,Długopis,Książka,Gitara,Fortepian,Skrzypce,Perkusja,Aparat fotograficzny,Żarówka,Kompas,Mikroskop,Teleskop,Robot,Drukarka,Klucz,Nożyczki,Plecak,Hulajnoga,Balon,Latawiec,Świeca,Lustro',
+  'Ludzie': 'Mikołaj Kopernik,Maria Skłodowska-Curie,Fryderyk Chopin,Adam Mickiewicz,Jan Paweł II,Lech Wałęsa,Józef Piłsudski,Robert Lewandowski,Adam Małysz,Iga Świątek,Albert Einstein,Leonardo da Vinci,Napoleon Bonaparte,Juliusz Cezar,Kleopatra,Wolfgang Amadeus Mozart,William Szekspir,Isaac Newton,Krzysztof Kolumb,Elvis Presley,Michael Jackson,Freddie Mercury,Charlie Chaplin,Pablo Picasso,Vincent van Gogh,Marilyn Monroe,Stanisław Lem,Henryk Sienkiewicz,Wisława Szymborska,Mikołaj Rej,Bolesław Chrobry,Kazimierz Wielki,Elżbieta II,Abraham Lincoln,Nelson Mandela,Steve Jobs,Elon Musk,Cristiano Ronaldo,Lionel Messi',
+  'Kultura i rozrywka': 'Harry Potter,Władca Pierścieni,Gwiezdne wojny,Wiedźmin,Pan Tadeusz,Krzyżacy,Muminki,Smerfy,Myszka Miki,Kubuś Puchatek,Shrek,Król Lew,Titanic (film 1997),Batman,Spider-Man,Superman,Sherlock Holmes,Kopciuszek,Czerwony Kapturek,Smok Wawelski,Święty Mikołaj,Dracula,Mona Lisa,The Beatles,Minecraft,Tetris,Pac-Man,Lego,Szachy,Monopoly,Eurowizja,Oscar (nagroda filmowa),Netflix,YouTube,Facebook',
+  'Sport, nauka i inne': 'Piłka nożna,Siatkówka,Koszykówka,Tenis,Skoki narciarskie,Formuła 1,Boks,Pływanie,Igrzyska olimpijskie,Mundial,Szermierka,Golf,Snowboard,Maraton,Fotosynteza,Grawitacja,Tęcza,Wulkan,Trzęsienie ziemi,Tornado,Zaćmienie Słońca,Kometa,Czarna dziura,Elektryczność,DNA,Szczepionka,Dinozaur,Piramidy w Gizie,Wielki Mur Chiński,Wieża Eiffla,Statua Wolności,Koloseum,Pałac Kultury i Nauki,Zamek Królewski na Wawelu,Stonehenge,Boże Narodzenie,Wielkanoc,Halloween,Walentynki,Sylwester,Bitwa pod Grunwaldem,II wojna światowa,Euro (waluta)'
+};
+const $ = id => document.getElementById(id);
+const show = id => ['setup','ai','fr','end'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+const name = t => t.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+let sample = null, mode = 'ai', word = null, history = [], hints = 0, busy = false;
+let score = 0, timerId = null, left = 60, recent = [];
+
+$('cats').innerHTML = Object.keys(WORDS).map(c => `<label><input type="checkbox" value="${c}" checked>${c}</label>`).join('');
+
+function pick() {
+  const cats = [...$('cats').querySelectorAll('input:checked')].map(i => i.value);
+  const pool = (cats.length ? cats : Object.keys(WORDS)).flatMap(c => WORDS[c].split(',').map(t => ({title: t, name: name(t), cat: c})));
+  let w, i = 0;
+  do w = pool[Math.floor(Math.random() * pool.length)]; while (recent.includes(w.title) && i++ < 30);
+  recent = [w.title, ...recent].slice(0, 40);
+  return w;
+}
+
+// ---------- Claude ----------
+function prompt(q) {
+  const prev = history.map((h, i) => `${i + 1}. ${h.q} → ${h.a}`).join('\n');
+  return `Prowadzisz grę w czółko (20 pytań). Gracz zgaduje hasło, Ty je znasz.
+HASŁO: "${word.name}" (artykuł polskiej Wikipedii "${word.title}", kategoria: ${word.cat})
+
+Zasady:
+- Odpowiadaj zgodnie z prawdą o haśle, opierając się na swojej wiedzy (jak w artykule Wikipedii).
+- "answer" to jedno z: TAK, NIE, CZĘŚCIOWO (prawda tylko po części), NIE WIADOMO (nie da się ustalić), TO NIE PYTANIE TAK/NIE (pytanie otwarte, np. "co to jest?").
+- "guessed" = true tylko, gdy gracz wprost poprawnie wskazał hasło (np. "Czy to Kraków?"), także w innej formie gramatycznej lub oczywistym synonimem.
+- "comment" najwyżej kilka słów albo pusty. Nigdy nie zdradzaj hasła ani jego fragmentów.
+- Bądź spójny z wcześniejszymi odpowiedziami.
+${prev ? `\nWcześniejsze pytania i Twoje odpowiedzi:\n${prev}\n` : ''}
+Nowe pytanie gracza: ${q}
+
+Odpowiedz wyłącznie obiektem JSON: {"answer": "...", "guessed": false, "comment": ""}`;
+}
+async function ask(q) {
+  const v = await sample.json(prompt(q), {cache: false});
+  const r = typeof v === 'string' ? JSON.parse(v) : v;
+  if (!r || typeof r.answer !== 'string') throw {message: 'Niezrozumiała odpowiedź'};
+  return r;
+}
+function errText(e) {
+  if (e?.code === 'rate_limited') return 'Za dużo pytań naraz, odczekaj chwilę i spróbuj ponownie.';
+  if (e?.code === 'not_granted') return 'Brak zgody na użycie Claude w tej grze. Zagraj w trybie ze znajomymi.';
+  return 'Coś poszło nie tak: ' + (e?.message || 'spróbuj ponownie');
+}
+
+// ---------- Tryb z Claude ----------
+function addLog(q, a, comment) {
+  const el = document.createElement('div');
+  el.className = 'qa pop';
+  const qs = document.createElement('span'); qs.textContent = q;
+  const b = document.createElement('span'); b.className = 'badge ' + String(a).split(' ')[0]; b.textContent = a;
+  el.append(qs, b);
+  if (comment) { const c = document.createElement('small'); c.textContent = comment; el.append(c); }
+  $('log').append(el); $('log').scrollTop = 1e9;
+  return el;
+}
+function setBusy(v) { busy = v; for (const id of ['askBtn','hint','giveUp','q']) $(id).disabled = v; }
+
+$('askForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('q').value.trim();
+  if (!q || busy) return;
+  $('q').value = '';
+  const nq = norm(q), nw = norm(word.name);
+  if (nw.length > 2 && nq.includes(nw) && !/\bnie\b/.test(nq)) {
+    history.push({q, a: 'TAK'}); $('qCount').textContent = history.length; return finish(true);
+  }
+  setBusy(true);
+  const row = addLog(q, '…');
+  try {
+    const r = await ask(q);
+    row.remove();
+    history.push({q, a: r.answer});
+    $('qCount').textContent = history.length;
+    if (r.guessed) return finish(true);
+    addLog(q, r.answer, r.comment);
+  } catch (err) {
+    row.remove();
+    const p = document.createElement('p'); p.className = 'err'; p.textContent = errText(err); $('log').append(p);
+    $('q').value = q;
+  } finally { setBusy(false); $('q').focus(); }
+});
+
+$('hint').addEventListener('click', () => {
+  hints++;
+  $('hCount').textContent = hints;
+  const n = word.name, wc = n.split(' ').length;
+  const tips = [
+    `Kategoria: ${word.cat}.`,
+    `Hasło ma ${n.replace(/[\s-]/g, '').length} liter${wc > 1 ? ` i ${wc} wyrazy` : ''}.`,
+    `Zaczyna się na „${n[0]}”.`,
+    `Wzór: ${[...n].map((ch, i) => /[\s-]/.test(ch) ? ' / ' : (i === 0 || i === n.length - 1 ? ch : '_')).join(' ')}`
+  ];
+  addLog('Podpowiedź', 'INFO', tips[Math.min(hints - 1, tips.length - 1)]);
+});
+$('giveUp').addEventListener('click', () => finish(false));
+
+function finish(won) {
+  clearInterval(timerId);
+  const n = history.length;
+  $('endTitle').textContent = mode === 'friends' ? `Koniec czasu! Wynik: ${score}`
+    : won ? `Brawo! Zgadnięte po ${n} ${n === 1 ? 'pytaniu' : 'pytaniach'}${hints ? `, podpowiedzi: ${hints}` : ''}` : 'Hasło brzmiało:';
+  $('endWord').textContent = word.name;
+  $('endCat').textContent = mode === 'friends' ? 'Ostatnie hasło' : word.cat;
+  $('endLink').href = 'https://pl.wikipedia.org/wiki/' + encodeURIComponent(word.title.replace(/ /g, '_'));
+  show('end');
+}
+
+// ---------- Tryb ze znajomymi ----------
+function nextFriend() { word = pick(); $('fhWord').textContent = word.name; $('fhDesc').textContent = word.cat; }
+$('frOk').addEventListener('click', () => { score++; $('score').textContent = score; nextFriend(); });
+$('frSkip').addEventListener('click', nextFriend);
+
+// ---------- Start ----------
+function start() {
+  mode = document.querySelector('input[name=mode]:checked').value;
+  if (mode === 'ai' && !sample) { $('setupMsg').textContent = 'Claude nie jest tu dostępny. Wybierz grę ze znajomymi.'; return; }
+  $('setupMsg').textContent = '';
+  word = pick();
+  if (mode === 'ai') {
+    history = []; hints = 0;
+    $('qCount').textContent = 0; $('hCount').textContent = 0; $('log').replaceChildren();
+    addLog('Hasło wylosowane. Zadaj pierwsze pytanie!', 'START');
+    show('ai'); $('q').focus();
+  } else {
+    score = 0; left = 60; $('score').textContent = 0; $('timer').textContent = left;
+    $('fhWord').textContent = word.name; $('fhDesc').textContent = word.cat;
+    show('fr');
+    clearInterval(timerId);
+    timerId = setInterval(() => { left--; $('timer').textContent = left; if (left <= 0) finish(false); }, 1000);
+  }
+}
+$('start').addEventListener('click', start);
+$('again').addEventListener('click', start);
+for (const id of ['aiBack','frBack','endMenu']) $(id).addEventListener('click', () => { clearInterval(timerId); show('setup'); });
+
+$('aiNote').textContent = 'Łączę z Claude…';
+(window.claude?.use ? window.claude.use('sample') : Promise.resolve(null)).then(s => {
+  sample = s;
+  if (s) { $('aiNote').textContent = 'Grasz sam. Piszesz pytania, Claude zna hasło i odpowiada TAK / NIE.'; return; }
+  $('aiNote').textContent = 'Niedostępne w tym widoku.';
+  const r = document.querySelector('input[value=ai]'); r.disabled = true; r.closest('label').style.display = 'none';
+  document.querySelector('input[value=friends]').checked = true;
+}).catch(() => { $('aiNote').textContent = 'Niedostępne w tym widoku.'; });
+}
+</script>
+</body>
+</html>
