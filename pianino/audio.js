@@ -106,16 +106,17 @@ const P = (() => {
   try {
     if (navigator.requestMIDIAccess) midiSt = 'czekam na zgodę przeglądarki…';
     navigator.requestMIDIAccess && navigator.requestMIDIAccess().then(a => {
-      const upd = () => { midiSt = a.inputs.size ? 'podłączone: ' + [...a.inputs.values()].map(i => i.name).join(', ') : 'MIDI działa, ale nie widzę żadnego urządzenia – podłącz pianino i odśwież stronę'; const e = document.getElementById('midist'); if (e) e.textContent = midiSt; };
+      const upd = () => { midiSt = a.inputs.size ? 'podłączone: ' + [...a.inputs.values()].map(i => i.name).join(', ') : 'MIDI działa, ale nie widzę żadnego urządzenia – podłącz pianino i odśwież stronę'; showMidi(); };
       upd(); a.addEventListener('statechange', upd);
       const bind = () => a.inputs.forEach(i => i.onmidimessage = ev => {
         const [s, n, v] = ev.data, t = s & 0xf0;
         if (t === 0x90 && v > 0) emit('down', n, 0.3 + v / 180); else if (t === 0x80 || (t === 0x90 && v === 0)) emit('up', n);
       });
       bind(); a.onstatechange = bind;
-      if (a.inputs.size) document.getElementById('kbinfo').textContent = 'Wykryto klawiaturę MIDI — możesz grać na prawdziwych klawiszach';
-    }).catch(() => { midiSt = 'dostęp do MIDI zablokowany: przeglądarka nie dała zgody albo strona działa w podglądzie (np. na claude.ai) – otwórz plik index.html bezpośrednio w Chrome'; const e = document.getElementById('midist'); if (e) e.textContent = midiSt; });
+    }).catch(() => { midiSt = 'dostęp do MIDI zablokowany: strona działa w podglądzie (na claude.ai MIDI jest wyłączone) albo odmówiono zgody – pobierz wersję offline (pianino-offline.html) i otwórz ją w Chrome lub Edge'; showMidi(); });
   } catch (e) {}
+  function showMidi() { const e = document.getElementById('midist'); if (e) e.textContent = midiSt; const b = document.getElementById('midibar'); if (b) { const ok = midiSt.startsWith('podłączone'); b.textContent = ok ? 'MIDI ✓ ' + midiSt.slice(12) : 'MIDI: brak – ' + (midiSt.startsWith('dostęp') ? 'zablokowane w tej stronie' : midiSt.startsWith('MIDI działa') ? 'nie widzę urządzenia' : midiSt.startsWith('ta przegl') ? 'przeglądarka bez MIDI' : 'sprawdzam…'); b.style.color = ok ? '#9be3c4' : '#ffb3c9'; } }
+  setTimeout(showMidi, 0);
 
   // ---------- klawiatura ekranowa ----------
   const KB = (() => {

@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Szkoła pianina</title>
+<meta name="claude:search" content="Interaktywna szkoła gry na pianinie w przeglądarce: lekcje podstaw, ćwiczenia czytania nut, skal i akordów, 100 utworów w pięciu poziomach trudności oraz tryb freestyle z podkładem. Gra się myszką, dotykiem, klawiaturą komputera lub klawiaturą MIDI, a klawisze do zagrania podświetlają się na wirtualnej klawiaturze.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16090f);--ink:light-dark(#1d1016,#f6eef1);--mut:light-dark(#6d5a62,#b9a3ad);
+--plum:#3d0f24;--plum2:light-dark(#f4e9ee,#2a0b19);--acc:#ffd23f;--hint:#3a86ff;--ok:#1fa971;--bad:#e5484d;--line:light-dark(#e6d9df,#3e2230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(28px,5vw,44px);font-weight:800}
+h2{font-size:clamp(22px,3.4vw,30px)}h3{font-size:19px}
+header{background:var(--plum);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:18px 16px 0}
+.top p{margin:0;color:#e9cdd9;flex:1 1 260px}
+nav{display:flex;gap:4px;overflow-x:auto;padding:14px 16px 0}
+nav button{flex:none;background:none;border:0;color:#e9cdd9;font:600 16px Inter,sans-serif;padding:12px 16px;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:24px 0 40px}
+section[hidden]{display:none}
+button,select,input{font:inherit;font-size:16px}
+.btn{background:var(--plum);color:#fff;border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.alt{background:var(--plum2);color:var(--ink)}
+.panel .btn.alt{background:var(--bg);border:1px solid var(--line)}
+.btn.y{background:var(--acc);color:#1d1016}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--hint);outline-offset:2px}
+select,input[type=number]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.card{background:var(--plum2);border-radius:14px;padding:16px;cursor:pointer;border:2px solid transparent;text-align:start;color:var(--ink);font:inherit}
+.card:hover{border-color:var(--plum)}
+.card small{color:var(--mut);display:block}
+.lvl{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--plum);color:#fff;margin-inline-end:6px}
+.done{color:var(--ok);font-weight:600}
+.muted{color:var(--mut)}
+.stars{color:#d9a400;letter-spacing:2px}
+/* keyboard */
+#dock{position:sticky;bottom:0;background:var(--plum);padding:10px 0 12px;z-index:5;box-shadow:0 -6px 20px #0003}
+#kbwrap{overflow-x:auto;padding:0 8px}
+#kb{position:relative;height:150px;margin:0 auto;user-select:none;touch-action:none}
+.k{position:absolute;top:0;border-radius:0 0 7px 7px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;font-size:12px;padding-bottom:6px;transition:background .06s}
+.k.w{background:#fff;border:1px solid #2a0a18;height:150px;color:#7a6570;z-index:1}
+.k.b{background:#160810;height:92px;z-index:2;color:#bbb;font-size:10px}
+.k.w.hint{background:#9cc2ff}.k.b.hint{background:#2a6be0}
+.k.w.sc{background:#fff2b8}.k.b.sc{background:#8a6d00}
+.k.w.root{background:#ffd23f}.k.b.root{background:#c79a00}
+.k.w.on{background:#ffb3c9!important}.k.b.on{background:#d2416e!important}
+.k.w.good{background:#9be3c4!important}.k.w.wrong,.k.b.wrong{background:#ff9a9d!important}
+#kbbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;color:#e9cdd9;font-size:14px;padding:0 12px 8px}
+#kbbar label{display:flex;gap:6px;align-items:center}
+#kbbar select{min-height:36px;background:#2a0b19;color:#fff;border-color:#6b2c48}
+/* staff */
+.staff{width:100%;height:190px;display:block;background:light-dark(#fff,#1f0d16);border:1px solid var(--line);border-radius:14px}
+.panel{background:var(--plum2);border-radius:16px;padding:18px;margin:14px 0}
+.big{font:800 clamp(40px,9vw,84px)/1 Sora,sans-serif;text-align:center;margin:10px 0}
+.fb{min-height:1.6em;font-weight:600;text-align:center}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.lesson{max-width:760px}
+.lesson p,.lesson li{max-width:70ch}
+.tabs2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs2 button[aria-pressed=true]{background:var(--plum);color:#fff}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);width:0}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px}
+.chip.on{background:var(--acc);color:#1d1016;border-color:var(--acc)}
+.prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:0 0 20px}
+.prog div{background:var(--plum2);border-radius:14px;padding:14px}
+.prog b{display:block;font:800 30px Sora,sans-serif}
+.path{display:grid;gap:8px;counter-reset:s}
+.path li{list-style:none;background:var(--plum2);border-radius:12px;padding:12px 14px}
+.path{padding:0}
+@media(max-width:600px){.top p,#kbinfo,#kbbar label:last-child{display:none}#kbbar{padding-bottom:6px}#kb,.k.w{height:118px!important}.k.b{height:72px}#dock{padding-top:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap top"><h1>Szkoła pianina</h1><p>Od pierwszego klawisza do własnych improwizacji: lekcje, ćwiczenia, 100 utworów i freestyle.</p></div>
+ <nav class="wrap" role="tablist" id="nav">
+  <button role="tab" data-v="start">Plan nauki</button>
+  <button role="tab" data-v="lekcje">Lekcje</button>
+  <button role="tab" data-v="cwiczenia">Ćwiczenia</button>
+  <button role="tab" data-v="utwory">Utwory</button>
+  <button role="tab" data-v="freestyle">Freestyle</button>
+ </nav>
+</header>
+<main class="wrap">
+ <section id="v-start"></section>
+ <section id="v-lekcje" hidden></section>
+ <section id="v-cwiczenia" hidden></section>
+ <section id="v-utwory" hidden></section>
+ <section id="v-freestyle" hidden></section>
+</main>
+<div id="dock">
+ <div id="kbbar">
+  <b id="midibar">MIDI: sprawdzam…</b>
+  <span id="kbinfo">Graj myszką, dotykiem, klawiaturą komputera (Z–M, Q–U) lub klawiaturą MIDI</span>
+  <label>Oktawy <select id="oct"><option>2</option><option selected>3</option><option>4</option></select></label>
+  <label>Nazwy <select id="lbl"><option value="pl">C D E…</option><option value="solf">do re mi…</option><option value="none">brak</option></select></label>
+  <label>Głośność <input id="vol" type="range" min="0" max="1" step="0.05" value="0.7"></label>
+ </div>
+ <div id="kbwrap"><div id="kb"></div></div>
+</div>
+<script>
+// Rdzeń: dźwięk, nazwy nut, klawiatura, wejście (mysz/dotyk/klawiatura/MIDI), pięciolinia, parser utworów
+const P = (() => {
+  const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const SOLF = ['do','do#','re','re#','mi','fa','fa#','sol','sol#','la','la#','si'];
+  const LET = {C:0,D:2,E:4,F:5,G:7,A:9,B:11,H:11};
+  const isBlack = m => [1,3,6,8,10].includes(m % 12);
+  const name = (m, oct = true) => NAMES[m % 12] + (oct ? Math.floor(m / 12) - 1 : '');
+  const solf = m => SOLF[m % 12];
+  const parseNote = s => { // "C4", "F#3", "Bb4", "H3"
+    const r = /^([A-Ha-h])([#b]?)(-?\d)$/.exec(s); if (!r) return null;
+    return (+r[3] + 1) * 12 + LET[r[1].toUpperCase()] + (r[2] === '#' ? 1 : r[2] === 'b' ? -1 : 0);
+  };
+
+  // ---------- dźwięk ----------
+  let ctx, master, comp;
+  const vol = { v: 0.7 };
+  function ac() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
+      master = ctx.createGain(); master.gain.value = vol.v;
+      master.connect(comp); comp.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  const freq = m => 440 * 2 ** ((m - 69) / 12);
+  const live = new Map();
+  // syntetyczne pianino: kilka harmonicznych z szybkim atakiem i wykładniczym zanikiem
+  function voice(m, t, dur, vel = 0.8, sustainLive = false) {
+    const c = ac(); t = t ?? c.currentTime;
+    const g = c.createGain(); g.connect(master);
+    const f = freq(m), decay = Math.max(0.6, 4.2 - (m - 40) * 0.05);
+    const parts = [[1, 1], [2, .42], [3, .18], [4, .09], [5, .05]];
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(Math.min(16000, f * 9 * (0.6 + vel)), t);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(f * 1.5, 400), t + decay);
+    lp.connect(g);
+    const oscs = parts.map(([h, a], i) => {
+      const o = c.createOscillator(); o.type = i ? 'sine' : 'triangle';
+      o.frequency.value = f * h * (1 + 0.0004 * h * h); o.detune.value = (i % 2 ? 2 : -2);
+      const og = c.createGain(); og.gain.value = a; o.connect(og); og.connect(lp); o.start(t); return o;
+    });
+    const peak = 0.22 * vel;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(peak * 0.35, t + 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + decay);
+    const v = { g, oscs, end: t + decay };
+    if (!sustainLive && dur != null) release(v, t + dur);
+    oscs.forEach(o => o.stop(t + decay + 0.1));
+    return v;
+  }
+  function release(v, at) {
+    const c = ac(); at = Math.max(at ?? c.currentTime, c.currentTime);
+    if (at >= v.end) return;
+    v.g.gain.cancelScheduledValues(at);
+    v.g.gain.setTargetAtTime(0, at, 0.08);
+    v.oscs.forEach(o => { try { o.stop(at + 0.6); } catch (e) {} });
+  }
+  function click(t, accent) {
+    const c = ac(), o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = accent ? 1760 : 1180; o.connect(g); g.connect(master);
+    g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    o.start(t); o.stop(t + 0.06);
+  }
+  function drum(t, kind) {
+    const c = ac(), g = c.createGain(); g.connect(master);
+    if (kind === 'k') {
+      const o = c.createOscillator(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+      g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25); o.connect(g); o.start(t); o.stop(t + 0.3);
+    } else {
+      const len = kind === 's' ? 0.18 : 0.05, b = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const s = c.createBufferSource(); s.buffer = b; const hp = c.createBiquadFilter(); hp.type = 'highpass';
+      hp.frequency.value = kind === 's' ? 1200 : 7000; s.connect(hp); hp.connect(g);
+      g.gain.setValueAtTime(kind === 's' ? 0.25 : 0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + len); s.start(t);
+    }
+  }
+  function setVol(x) { vol.v = x; if (master) master.gain.value = x; }
+
+  // ---------- wejście ----------
+  const subs = new Set(), held = new Set();
+  const on = fn => (subs.add(fn), () => subs.delete(fn));
+  function emit(type, m, vel = 0.8, silent = false) {
+    if (type === 'down') { if (held.has(m)) return; held.add(m); if (!silent) live.set(m, voice(m, null, null, vel, true)); }
+    else { if (!held.has(m)) return; held.delete(m); const v = live.get(m); if (v) { release(v); live.delete(m); } }
+    KB.mark(m, type === 'down');
+    subs.forEach(f => f(type, m, vel));
+  }
+  // klawiatura komputera
+  const LOW = 'zsxdcvgbhnjm,l.;/', UP = 'q2w3er5t6y7ui9o0p';
+  let pcBase = 60;
+  const keyMap = k => { let i = LOW.indexOf(k); if (i >= 0) return pcBase + i; i = UP.indexOf(k); if (i >= 0) return pcBase + 12 + i; return null; };
+  const pcHeld = new Map();
+  addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,select,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === '-' || k === '=') { pcBase = Math.min(84, Math.max(36, pcBase + (k === '-' ? -12 : 12))); KB.info(); return; }
+    const m = keyMap(k); if (m == null || e.repeat) return;
+    e.preventDefault(); pcHeld.set(k, m); emit('down', m);
+  });
+  addEventListener('keyup', e => { const k = e.key.toLowerCase(); const m = pcHeld.get(k); if (m != null) { pcHeld.delete(k); emit('up', m); } });
+  // MIDI
+  let midiSt = 'ta przeglądarka nie obsługuje MIDI (użyj Chrome lub Edge na komputerze albo Androidzie)';
+  try {
+    if (navigator.requestMIDIAccess) midiSt = 'czekam na zgodę przeglądarki…';
+    navigator.requestMIDIAccess && navigator.requestMIDIAccess().then(a => {
+      const upd = () => { midiSt = a.inputs.size ? 'podłączone: ' + [...a.inputs.values()].map(i => i.name).join(', ') : 'MIDI działa, ale nie widzę żadnego urządzenia – podłącz pianino i odśwież stronę'; showMidi(); };
+      upd(); a.addEventListener('statechange', upd);
+      const bind = () => a.inputs.forEach(i => i.onmidimessage = ev => {
+        const [s, n, v] = ev.data, t = s & 0xf0;
+        if (t === 0x90 && v > 0) emit('down', n, 0.3 + v / 180); else if (t === 0x80 || (t === 0x90 && v === 0)) emit('up', n);
+      });
+      bind(); a.onstatechange = bind;
+    }).catch(() => { midiSt = 'dostęp do MIDI zablokowany: strona działa w podglądzie (na claude.ai MIDI jest wyłączone) albo odmówiono zgody – pobierz wersję offline (pianino-offline.html) i otwórz ją w Chrome lub Edge'; showMidi(); });
+  } catch (e) {}
+  function showMidi() { const e = document.getElementById('midist'); if (e) e.textContent = midiSt; const b = document.getElementById('midibar'); if (b) { const ok = midiSt.startsWith('podłączone'); b.textContent = ok ? 'MIDI ✓ ' + midiSt.slice(12) : 'MIDI: brak – ' + (midiSt.startsWith('dostęp') ? 'zablokowane w tej stronie' : midiSt.startsWith('MIDI działa') ? 'nie widzę urządzenia' : midiSt.startsWith('ta przegl') ? 'przeglądarka bez MIDI' : 'sprawdzam…'); b.style.color = ok ? '#9be3c4' : '#ffb3c9'; } }
+  setTimeout(showMidi, 0);
+
+  // ---------- klawiatura ekranowa ----------
+  const KB = (() => {
+    let lo = 48, hi = 84, els = new Map(), label = 'pl';
+    const el = () => document.getElementById('kb');
+    function build() {
+      const host = el(); host.innerHTML = ''; els.clear();
+      const whites = []; for (let m = lo; m <= hi; m++) if (!isBlack(m)) whites.push(m);
+      const W = Math.max(26, Math.min(46, (host.parentElement.clientWidth - 16) / whites.length));
+      host.style.width = W * whites.length + 'px';
+      let x = 0;
+      for (let m = lo; m <= hi; m++) {
+        const d = document.createElement('div'); d.dataset.m = m;
+        if (isBlack(m)) { d.className = 'k b'; d.style.left = x - W * 0.31 + 'px'; d.style.width = W * 0.62 + 'px'; }
+        else { d.className = 'k w'; d.style.left = x + 'px'; d.style.width = W + 'px'; x += W; }
+        d.textContent = lab(m); host.appendChild(d); els.set(m, d);
+      }
+    }
+    const lab = m => label === 'none' ? '' : label === 'solf' ? solf(m) : (m % 12 === 0 ? name(m) : (isBlack(m) ? '' : name(m, false)));
+    function range(a, b) { lo = a; hi = b; build(); info(); }
+    function setLabel(l) { label = l; els.forEach((d, m) => d.textContent = lab(m)); }
+    function mark(m, v) { els.get(m)?.classList.toggle('on', v); }
+    function cls(c, set) { els.forEach((d, m) => d.classList.toggle(c, set.has ? set.has(m) : set.includes(m))); }
+    function flash(m, c) { const d = els.get(m); if (!d) return; d.classList.add(c); setTimeout(() => d.classList.remove(c), 260); }
+    function info() { const i = document.getElementById('kbinfo'); if (i && !i.textContent.startsWith('Wykryto')) i.textContent = `Klawiatura komputera: Z–/ od ${name(pcBase)}, Q–P od ${name(pcBase + 12)} (zmiana oktawy: − / =)`; }
+    // mysz / dotyk z glissando
+    const ptr = new Map();
+    function hit(x, y) { const t = document.elementFromPoint(x, y); return t && t.dataset && t.dataset.m ? +t.dataset.m : null; }
+    function init() {
+      const host = el();
+      host.addEventListener('pointerdown', e => { e.preventDefault(); host.setPointerCapture(e.pointerId); const m = hit(e.clientX, e.clientY); ptr.set(e.pointerId, m); if (m != null) emit('down', m); });
+      host.addEventListener('pointermove', e => { if (!ptr.has(e.pointerId)) return; const m = hit(e.clientX, e.clientY), o = ptr.get(e.pointerId); if (m !== o) { if (o != null) emit('up', o); if (m != null) emit('down', m); ptr.set(e.pointerId, m); } });
+      const up = e => { const o = ptr.get(e.pointerId); if (o != null) emit('up', o); ptr.delete(e.pointerId); };
+      host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
+      const ro = new ResizeObserver(() => build()); ro.observe(host.parentElement);
+      build(); info();
+    }
+    return { init, range, setLabel, mark, cls, flash, info, get lo() { return lo; }, get hi() { return hi; } };
+  })();
+
+  // ---------- pięciolinia (SVG) ----------
+  const STEP = m => { const o = Math.floor(m / 12) - 1, pc = m % 12; const idx = [0,0,1,1,2,3,3,4,4,5,5,6][pc]; return o * 7 + idx; };
+  // events: [{notes:[midi], dur, cls}], opts {clef:'treble'|'bass', cur:index, width}
+  function staff(svg, events, opts = {}) {
+    const W = svg.clientWidth || 600, H = 190, gap = 12, clef = opts.clef || 'treble';
+    const top = 60, bottomLineStep = clef === 'treble' ? STEP(64) : STEP(43); // E4 / G2
+    const y = st => top + 4 * gap - (st - bottomLineStep) * gap / 2;
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">`;
+    const ink = getComputedStyle(document.body).color;
+    for (let i = 0; i < 5; i++) s += `<line x1="8" x2="${W - 8}" y1="${top + i * gap}" y2="${top + i * gap}" stroke="${ink}" stroke-opacity=".55"/>`;
+    s += clef === 'treble'
+      ? `<text x="12" y="${top + 4 * gap + 10}" font-size="64" fill="${ink}">𝄞</text>`
+      : `<text x="14" y="${top + 3 * gap + 2}" font-size="44" fill="${ink}">𝄢</text>`;
+    const x0 = 70, n = events.length, cur = opts.cur ?? -1;
+    const span = opts.window || 12; const start = Math.max(0, Math.min(cur - 2, n - span));
+    const vis = events.slice(start, start + span), dx = (W - x0 - 20) / Math.max(span, 1);
+    vis.forEach((ev, j) => {
+      const i = start + j, x = x0 + dx * (j + 0.5);
+      const col = i === cur ? '#3a86ff' : ev.cls === 'ok' ? '#1fa971' : ev.cls === 'bad' ? '#e5484d' : ink;
+      if (i === cur) s += `<rect x="${x - dx / 2 + 2}" y="10" width="${dx - 4}" height="${H - 20}" rx="8" fill="#3a86ff" fill-opacity=".12"/>`;
+      if (!ev.notes.length) { s += `<text x="${x}" y="${top + 2.6 * gap}" text-anchor="middle" font-size="26" fill="${col}">${ev.dur >= 2 ? '▬' : '𝄽'}</text>`; return; }
+      ev.notes.forEach(m => {
+        const st = STEP(m), yy = y(st);
+        for (let l = bottomLineStep - 2; l >= st; l -= 2) s += `<line x1="${x - 11}" x2="${x + 11}" y1="${y(l)}" y2="${y(l)}" stroke="${ink}"/>`;
+        for (let l = bottomLineStep + 10; l <= st; l += 2) s += `<line x1="${x - 11}" x2="${x + 11}" y1="${y(l)}" y2="${y(l)}" stroke="${ink}"/>`;
+        const hollow = ev.dur >= 2;
+        s += `<ellipse cx="${x}" cy="${yy}" rx="7" ry="5.2" transform="rotate(-20 ${x} ${yy})" fill="${hollow ? 'none' : col}" stroke="${col}" stroke-width="2"/>`;
+        if (isBlack(m)) s += `<text x="${x - 19}" y="${yy + 5}" font-size="15" fill="${col}">♯</text>`;
+        if (ev.dur < 4) { const up = st < bottomLineStep + 4; s += `<line x1="${up ? x + 6.5 : x - 6.5}" x2="${up ? x + 6.5 : x - 6.5}" y1="${yy}" y2="${up ? yy - 34 : yy + 34}" stroke="${col}" stroke-width="1.6"/>`;
+          if (ev.dur <= 0.5) s += `<path d="M${up ? x + 6.5 : x - 6.5} ${up ? yy - 34 : yy + 34} q 9 ${up ? 8 : -8} 6 ${up ? 20 : -20}" fill="none" stroke="${col}" stroke-width="2"/>`; }
+        if (ev.dur % 1 === 0.5 && ev.dur > 1) s += `<circle cx="${x + 12}" cy="${yy}" r="2.2" fill="${col}"/>`;
+      });
+      if (opts.letters !== false) s += `<text x="${x}" y="${H - 12}" text-anchor="middle" font-size="13" fill="${col}">${ev.notes.map(m => name(m, false)).join('+')}</text>`;
+      if (ev.chord) s += `<text x="${x}" y="22" text-anchor="middle" font-size="13" font-weight="600" fill="#b0306a">${ev.chord}</text>`;
+    });
+    svg.innerHTML = s.replace(/^<svg[^>]*>/, '');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  }
+
+  // ---------- akordy i parser ----------
+  const CHORD = { '': [0,4,7], m: [0,3,7], '7': [0,4,7,10], maj7: [0,4,7,11], m7: [0,3,7,10], dim: [0,3,6], sus4: [0,5,7], sus2: [0,2,7], aug: [0,4,8] };
+  function chord(sym, base = 48) { // "Am", "G7", "F#m", "Bb"
+    const r = /^([A-H])([#b]?)(.*)$/.exec(sym); if (!r) return [];
+    let root = LET[r[1]] + (r[2] === '#' ? 1 : r[2] === 'b' ? -1 : 0); root = (root + 12) % 12;
+    const iv = CHORD[r[3]] || CHORD['']; let b = base + root; if (b > base + 6) b -= 12;
+    return iv.map(i => b + i);
+  }
+  // "E4 D C D E E E:2 | R G4:.5" -> [{notes,dur}]
+  function parse(str) {
+    let oct = 4, out = [];
+    for (const tok of str.trim().split(/\s+/)) {
+      if (tok === '|' || !tok) continue;
+      let [n, d] = tok.split(':'); d = d ? +d : 1;
+      if (n === 'R') { out.push({ notes: [], dur: d }); continue; }
+      const notes = n.split('+').map(x => { if (!/\d$/.test(x)) x += oct; const mm = parseNote(x); oct = +x.match(/(-?\d)$/)[1]; return mm; });
+      out.push({ notes, dur: d });
+    }
+    return out;
+  }
+  function parseChords(str) { return str.trim().split(/\s+/).filter(t => t !== '|').map(t => { const [c, d] = t.split(':'); return { sym: c, dur: d ? +d : 4 }; }); }
+
+  return { midiStatus: () => midiSt, NAMES, isBlack, name, solf, parseNote, ac, voice, release, click, drum, setVol, on, emit, held, KB, staff, chord, parse, parseChords, freq, now: () => ac().currentTime };
+})();
+
+</script>
+<script>
+// Utwory: poziom 1 (start) i 2 (łatwy). Melodie z domeny publicznej i oryginalne etiudy.
+// Zapis: nuta+oktawa:czas (w ćwierćnutach), R = pauza, A+C = dwie nuty naraz, "|" = kreska taktowa.
+// lh = akordy lewej ręki (symbol:czas), ln = lewa ręka zapisana nutami.
+const SONGS = [
+// ---------- POZIOM 1: pozycja pięciu palców ----------
+{t:'Pierwsze kroki',a:'etiuda',l:1,bpm:70,ts:4,rh:'C4 D E D | C:2 C:2 | E D C D | E:4 | C D E D | C:2 E:2 | D D C D | C:4',tip:'Kciuk prawej ręki (1) na C, palce 1-2-3 na C-D-E.'},
+{t:'Schody w górę i w dół',a:'etiuda',l:1,bpm:70,ts:4,rh:'C4 D E F | G:4 | G F E D | C:4 | C E D F | E G:3 | G E F D | C:4',tip:'Każdy palec ma swój klawisz: 1=C 2=D 3=E 4=F 5=G.'},
+{t:'Wlazł kotek na płotek',a:'polska ludowa',l:1,bpm:90,ts:2,rh:'G4 E | E:2 | F D | D:2 | C:.5 E:.5 G:1 | G:2 | G E | E:2 | F D | D:2 | C:.5 E:.5 C:1 | C:2',lh:'C:2 C:2 G:2 G:2 C:2 C:2 C:2 C:2 G:2 G:2 C:2 C:2'},
+{t:'Mary miała baranka',a:'amerykańska ludowa',l:1,bpm:100,ts:4,rh:'E4 D C D | E E E:2 | D D D:2 | E G G:2 | E D C D | E E E E | D D E D | C:4',lh:'C:4 C:4 G:4 C:4 C:4 C:4 G:4 C:4'},
+{t:'Gorące bułeczki',a:'angielska ludowa',l:1,bpm:90,ts:4,rh:'E4 D C:2 | E D C:2 | C:.5 C:.5 C:.5 C:.5 D:.5 D:.5 D:.5 D:.5 | E D C:2',tip:'Pierwsze ósemki: dwie nuty na jedno uderzenie.'},
+{t:'Mrugaj, gwiazdko',a:'francuska ludowa',l:1,bpm:90,ts:4,rh:'C4 C G G | A A G:2 | F F E E | D D C:2 | G G F F | E E D:2 | G G F F | E E D:2 | C C G G | A A G:2 | F F E E | D D C:2',lh:'C:4 F:2 C:2 F:2 C:2 G:2 C:2 C:2 G:2 C:2 G:2 C:2 G:2 C:2 G:2 C:4 F:2 C:2 F:2 C:2 G:2 C:2'},
+{t:'Oda do radości (prosto)',a:'L. van Beethoven',l:1,bpm:100,ts:4,rh:'E4 E F G | G F E D | C C D E | E:1.5 D:.5 D:2 | E E F G | G F E D | C C D E | D:1.5 C:.5 C:2',lh:'C:4 G:4 C:4 G:4 C:4 G:4 C:4 G:2 C:2'},
+{t:'Panie Janie',a:'francuska ludowa',l:1,bpm:100,ts:4,rh:'C4 D E C | C D E C | E F G:2 | E F G:2 | G:.5 A:.5 G:.5 F:.5 E C | G:.5 A:.5 G:.5 F:.5 E C | C G3 C4:2 | C G3 C4:2',lh:'C:4 C:4 C:4 C:4 C:4 C:4 C:4 C:4'},
+{t:'Przy blasku księżyca',a:'francuska ludowa',l:1,bpm:90,ts:4,rh:'C4 C C D | E:2 D:2 | C E D D | C:4 | C C C D | E:2 D:2 | C E D D | C:4',lh:'C:4 C:2 G:2 C:2 G:2 C:4 C:4 C:2 G:2 C:2 G:2 C:4'},
+{t:'Echo w górach',a:'etiuda',l:1,bpm:80,ts:4,rh:'C4 E G:2 | C E G:2 | G F E D | C:4 | D F A:2 | D F A:2 | G F E D | C:4',tip:'Gra „echo”: ta sama fraza powtórzona dwa razy.'},
+{t:'Starszy pan miał farmę',a:'amerykańska ludowa',l:1,bpm:110,ts:4,rh:'C4 C C G3 | A A G:2 | E4 E D D | C:3 G3 | C4 C C G3 | A A G:2 | E4 E D D | C:4',lh:'C:4 F:2 C:2 C:2 G:2 C:4 C:4 F:2 C:2 C:2 G:2 C:4'},
+{t:'Most londyński',a:'angielska ludowa',l:1,bpm:100,ts:4,rh:'G4:1.5 A:.5 G F | E F G:2 | D E F:2 | E F G:2 | G:1.5 A:.5 G F | E F G:2 | D:2 G:2 | E C:3',lh:'C:4 C:4 G:4 C:4 C:4 C:4 G:4 C:4'},
+{t:'Wiosłuj łódką',a:'angielska ludowa',l:1,bpm:70,ts:6,rh:'C4:1.5 C:1.5 | C:1 D:.5 E:1.5 | E:1 D:.5 E:1 F:.5 | G:3 | C5:.5 C:.5 C:.5 G4:.5 G:.5 G:.5 | E:.5 E:.5 E:.5 C:.5 C:.5 C:.5 | G:1 F:.5 E:1 D:.5 | C:3',tip:'Metrum 6/8 – kołysanie na „raz” i „dwa”.'},
+{t:'Marsz pięciu palców',a:'etiuda',l:1,bpm:100,ts:4,rh:'C4 E D F | E G F:2 | G E F D | E C D:2 | C E D F | E G F:2 | G F E D | C:4'},
+{t:'Gdy święci maszerują',a:'amerykańska tradycyjna',l:1,bpm:120,ts:4,rh:'R C4 E F | G:4 | R C E F | G:4 | R C E F | G:2 E:2 | C:2 E:2 | D:4 | R E E D | C:3 C | E G G F | F:3 E | F G:2 E:2 | C:2 D:2 | C:4',lh:'C:4 C:4 C:4 C:4 C:4 C:4 C:4 G:4 G:4 C:4 C:4 F:4 C:2 G:2 C:4 C:4'},
+{t:'Jankes Dudel',a:'amerykańska tradycyjna',l:1,bpm:110,ts:4,rh:'C4 C D E | C E D G3 | C4 C D E | C:2 B3:2 | C4 C D E | F E D C | B3 G A B | C4:2 C:2',lh:'C:4 G:4 C:4 G:4 C:4 F:4 G:4 C:4'},
+{t:'Dzwoneczki',a:'J. Pierpont',l:1,bpm:120,ts:4,rh:'E4 E E:2 | E E E:2 | E G C:1.5 D:.5 | E:4 | F F F:1.5 F:.5 | F E E E:.5 E:.5 | E D D E | D:2 G:2',lh:'C:4 C:4 C:4 C:4 F:4 C:4 G:4 G:4'},
+{t:'Lewa ręka: pierwsze kroki',a:'etiuda',l:1,bpm:70,ts:4,rh:'C3 D E D | C:2 C:2 | G F E F | G:4 | C D E F | G F E D | C E D B2 | C3:4',tip:'Graj lewą ręką: piąty palec na C3, kciuk na G3.'},
+{t:'Kołysanka dla misia',a:'etiuda',l:1,bpm:72,ts:3,rh:'E4:2 D | C:2 D | E F G | E:3 | E:2 D | C:2 D | E D D | C:3',lh:'C:3 G:3 C:3 C:3 C:3 G:3 G:3 C:3',tip:'Metrum 3/4 – liczymy „raz-dwa-trzy”.'},
+{t:'Dwie ręce na zmianę',a:'etiuda',l:1,bpm:80,ts:4,rh:'C4 D E:2 | R:4 | E D C:2 | R:4 | C4 E G:2 | R:4 | G E C:2 | R:4',ln:'R:4 | C3 D E:2 | R:4 | E D C:2 | R:4 | C3 E G:2 | R:4 | G E C:2',tip:'Prawa i lewa ręka grają na przemian – jak rozmowa.'},
+
+// ---------- POZIOM 2: łatwy ----------
+{t:'Oda do radości',a:'L. van Beethoven',l:2,bpm:110,ts:4,rh:'E4 E F G | G F E D | C C D E | E:1.5 D:.5 D:2 | E E F G | G F E D | C C D E | D:1.5 C:.5 C:2 | D D E C | D E:.5 F:.5 E C | D E:.5 F:.5 E D | C D G3:2 | E4 E F G | G F E D | C C D E | D:1.5 C:.5 C:2',lh:'C:4 G:4 C:4 G:4 C:4 G:4 C:4 G:2 C:2 G:2 C:2 G:2 C:2 G:2 C:2 C:2 G:2 C:4 G:4 C:4 G:2 C:2'},
+{t:'Wesołych świąt',a:'angielska kolęda',l:2,bpm:120,ts:3,rh:'G4 | C5 C:.5 D:.5 C:.5 B4:.5 | A4 A A | D5 D:.5 E:.5 D:.5 C:.5 | B4 G G | E5 E:.5 F:.5 E:.5 D:.5 | C5 A4 G:.5 G:.5 | A D5 B4 | C5:3',lh:'C:1 C:3 F:3 D:3 G:3 E:3 F:3 G:3 C:3'},
+{t:'Cicha noc',a:'F. X. Gruber',l:2,bpm:72,ts:3,rh:'G4:1.5 A:.5 G | E:3 | G:1.5 A:.5 G | E:3 | D5:2 D | B4:3 | C5:2 C | G4:3 | A:2 A | C5:1.5 B4:.5 A | G:1.5 A:.5 G | E:3 | A:2 A | C5:1.5 B4:.5 A | G:1.5 A:.5 G | E:3 | D5:2 D | F:1.5 D:.5 B4 | C5:3 | E:3 | C:1.5 G4:.5 E | G:1.5 F:.5 D | C:3',lh:'C:6 C:6 G:6 C:6 F:6 C:6 F:6 C:6 G:6 C:6 C:3 G:3 C:3'},
+{t:'Gama C-dur w piosence',a:'etiuda',l:2,bpm:100,ts:4,rh:'C4 D E F | G A B C5 | C5 B4 A G | F E D C | C:2 G:2 | C5:4',lh:'C:4 G:4 F:4 G:4 C:2 G:2 C:4',tip:'Gama C-dur z przełożeniem kciuka: 1-2-3, kciuk pod spód na F.'},
+{t:'Ach, Zuzanno',a:'S. Foster',l:2,bpm:110,ts:4,rh:'C4:.5 D:.5 | E G G:1.5 A:.5 | G E C:1.5 D:.5 | E E D C | D:3 C:.5 D:.5 | E G G:1.5 A:.5 | G E C:1.5 D:.5 | E E D D | C:3',lh:'R:1 C:4 C:4 C:4 G:4 C:4 C:4 G:4 C:3'},
+{t:'Happy Birthday',a:'P. i M. Hill',l:2,bpm:100,ts:3,rh:'G4:.75 G:.25 | A G C5 | B4:2 G:.75 G:.25 | A G D5 | C5:2 G4:.75 G:.25 | G5 E C | B4 A F5:.75 F:.25 | E5 C D | C:3',lh:'R:1 C:3 G:3 G:3 C:3 C:3 F:3 C:2 G:1 C:3',tip:'„Happy Birthday” – rytm z kropką: długa-krótka.'},
+{t:'Largo z Symfonii „Z Nowego Świata”',a:'A. Dvořák',l:2,bpm:60,ts:4,rh:'E4:1.5 G:.5 G:2 | E:1.5 D:.5 C:2 | D E G E | D:4 | E:1.5 G:.5 G:2 | E:1.5 D:.5 C:2 | D E D C | C:4',lh:'C:4 C:2 F:2 G:4 G:4 C:4 C:2 F:2 G:2 C:2'},
+{t:'Pałeczki',a:'E. de Lulli',l:2,bpm:120,ts:3,rh:'F4+G4 F4+G4 F4+G4 | F4+G4 F4+G4 F4+G4 | E4+G4 E4+G4 E4+G4 | E4+G4 E4+G4 E4+G4 | D4+B4 D4+B4 D4+B4 | D4+B4 E4+C5:2 | C4+C5:2 B3+B4 | A3+A4 G3+G4:2',tip:'Dwa palce naraz – grają razem jak pałeczki.'},
+{t:'La Cucaracha',a:'meksykańska ludowa',l:2,bpm:130,ts:4,rh:'C4:.5 C:.5 C:.5 F:1.5 A:1 | C:.5 C:.5 C:.5 F:1.5 A:1 | F F E E | D D C:2 | C:.5 C:.5 C:.5 E:1.5 G:1 | C:.5 C:.5 C:.5 E:1.5 G:1 | C5 D C B4 | A G F:2',lh:'F:4 F:4 F:2 C:2 C:4 C:4 C:4 C:2 G:2 C:2 F:2'},
+{t:'Aura Lee',a:'G. R. Poulton',l:2,bpm:80,ts:4,rh:'G4 C5 B4 C5 | D A4 D5:2 | C B4 A B | C5:4 | G4 C5 B4 C5 | D A4 D5:2 | C B4 A B | C5:4',lh:'C:4 D7:4 G:4 C:4 C:4 D7:4 G7:4 C:4'},
+{t:'Udekoruj dom',a:'walijska kolęda',l:2,bpm:110,ts:4,rh:'G4:1.5 F:.5 E D | C D E C | D:.5 E:.5 F:.5 D:.5 E:1.5 D:.5 | C B3 C4:2 | G:1.5 F:.5 E D | C D E C | D:.5 E:.5 F:.5 D:.5 E:1.5 D:.5 | C B3 C4:2',lh:'C:4 C:2 G:2 G:4 C:2 G:1 C:1 C:4 C:2 G:2 G:4 C:2 G:1 C:1'},
+{t:'Poranek (fragment)',a:'E. Grieg',l:2,bpm:80,ts:6,rh:'G4:.5 E:.5 D:.5 C:.5 D:.5 E:.5 | G:.5 E:.5 D:.5 C:.5 D:.5 E:.5 | D:.5 E:.5 G:.5 E:.5 G:.5 A:.5 | E:.5 A:.5 G:.5 E:.5 D:.5 C:2.5',lh:'C:3 C:3 C:3 Am:1.5 C:1.5'},
+{t:'Walc palców',a:'etiuda',l:2,bpm:120,ts:3,rh:'C4 E G | C5:3 | B4 G D | G:3 | A F C | F:3 | G E C | C:3 | E G C5 | E5:3 | D5 B4 G | B:3 | C5 G4 E | F D B3 | C4:3',lh:'C:3 C:3 G:3 G:3 F:3 F:3 C:3 C:3 C:3 C:3 G:3 G:3 C:3 G:3 C:3'},
+{t:'Wiosna (temat)',a:'A. Vivaldi',l:2,bpm:100,ts:4,rh:'C5 E E E | D:.5 C:.5 G:3 | G:.5 F:.5 E E E | D:.5 C:.5 G:3 | G:.5 F:.5 E F:.5 G:.5 F | E D:3',lh:'C:4 C:4 C:4 C:4 C:4 G:4'},
+{t:'Kołysanka',a:'J. Brahms',l:2,bpm:80,ts:3,rh:'E4:.5 E:.5 | G:2 E:.5 E:.5 | G:2 E:.5 G:.5 | C5 B4:1.5 A:.5 | A:2 G | D:.5 E:.5 F:2 | D D:.5 E:.5 F:2 | D:.5 F:.5 B:.5 A:.5 G | B C5:2',lh:'R:1 C:3 C:3 C:3 F:3 G:3 G:3 G:3 G:1 C:2'},
+{t:'Lewa ręka ma melodię',a:'etiuda',l:2,bpm:90,ts:4,rh:'E4+G4:4 | F4+A4:4 | D4+G4:4 | E4+G4:4',ln:'C3 E G E | F A C4 A3 | G B D4 B3 | C3:4',tip:'Prawa trzyma długie dwudźwięki, lewa prowadzi melodię.'},
+{t:'Gama G-dur z F#',a:'etiuda',l:2,bpm:90,ts:4,rh:'G4 A B C5 | D E F#5 G | G F# E D | C B4 A G | G:2 D5:2 | G4:4',lh:'G:4 D:4 C:2 D:2 G:4 G:2 D:2 G:4',tip:'Pierwszy czarny klawisz w gamie: F#.'},
+{t:'Pieśń o sztućcach',a:'etiuda',l:2,bpm:100,ts:4,rh:'G4 G E:.5 F:.5 G | A A G:2 | F F D:.5 E:.5 F | G G E:2 | G G E:.5 F:.5 G | A C5 B4:2 | A G F D | C:4',lh:'C:4 F:2 C:2 G:4 C:4 C:4 F:4 G:4 C:4'},
+{t:'Scarborough Fair',a:'angielska ludowa',l:2,bpm:90,ts:3,rh:'D4:2 D | A:2 A | E:1.5 F:.5 E | D:3 | R A C5 | D:2 C | A B G | A:3',lh:'Dm:3 Dm:3 C:3 Dm:3 Dm:3 F:3 G:3 Dm:3',tip:'Pierwszy utwór w tonacji molowej – smutniejsze brzmienie.'},
+{t:'Ulica w deszczu',a:'etiuda',l:2,bpm:84,ts:4,rh:'A4 G E D | E:2 C:2 | D E G A | E:4 | A G E D | E G A:2 | G E D C | A3:4',lh:'Am:4 C:4 G:4 Am:4 Am:4 C:4 G:4 Am:4',tip:'Skala pentatoniczna – świetna do późniejszego freestyle.'},
+];
+
+</script>
+<script>
+// Utwory: poziom 3 (średni), 4 (średnio-zaawansowany), 5 (zaawansowany) + generowane etiudy
+SONGS.push(
+// ---------- POZIOM 3 ----------
+{t:'Greensleeves',a:'angielska ludowa',l:3,bpm:90,ts:3,rh:'A4 | C5:2 D | E:1.5 F:.5 E | D:2 B4 | G:1.5 A:.5 B | C5:2 A4 | A:1.5 G#:.5 A | B:2 G# | E:2 A | C5:2 D | E:1.5 F:.5 E | D:2 B4 | G:1.5 A:.5 B | C5:1.5 B4:.5 A | G#:1.5 F#:.5 G# | A:3',lh:'R:1 Am:3 C:3 G:3 Em:3 Am:3 F:3 E:3 E:3 Am:3 C:3 G:3 Em:3 Am:3 E:3 Am:3'},
+{t:'Menuet G-dur',a:'Ch. Petzold',l:3,bpm:100,ts:3,rh:'D5 G4:.5 A:.5 B:.5 C5:.5 | D5 G4 G | E5 C:.5 D:.5 E:.5 F#:.5 | G5 G4 G | C5 D:.5 C:.5 B4:.5 A:.5 | B C5:.5 B4:.5 A:.5 G:.5 | F# G:.5 A:.5 B:.5 G:.5 | A:3',ln:'G2+B2+D3:2 A2 | B2:3 | C3:3 | B2:3 | A2:3 | G2:3 | D3 B2 G2 | D3 D2 C3',tip:'Pierwszy klasyczny utwór na dwie ręce zapisane nutami.'},
+{t:'Amazing Grace',a:'J. Newton',l:3,bpm:80,ts:3,rh:'G4 | C5:2 E:.5 C:.5 | E:2 D | C:2 A4 | G:2 G | C5:2 E:.5 C:.5 | E:2 D | G:3 | R:2 E | G:1.5 E:.5 G:.5 E:.5 | C:2 G4 | A:1.5 C5:.5 C:.5 A4:.5 | G:2 G | C5:2 E:.5 C:.5 | E:2 D | C:3',lh:'R:1 C:3 C:3 F:3 C:3 C:3 Am:3 G:3 G:3 C:3 C:3 F:3 C:3 C:3 G:3 C:3'},
+{t:'W grocie Króla Gór',a:'E. Grieg',l:3,bpm:110,ts:4,rh:'A3:.5 B:.5 C4:.5 D:.5 E:.5 C:.5 E:1 | D#:.5 B3:.5 D#4:1 D:.5 Bb3:.5 D4:1 | A3:.5 B:.5 C4:.5 D:.5 E:.5 C:.5 E:.5 A:.5 | G:.5 E:.5 C:.5 E:.5 G:2',lh:'Am:4 B7:2 Bb:2 Am:4 C:2 Am:2',tip:'Chromatyka: pół tonu w dół po czarnych klawiszach.'},
+{t:'Gymnopédie nr 1 (fragment)',a:'E. Satie',l:3,bpm:70,ts:3,rh:'R:3 | R F#5 A | G F# C# | B4 C#5 D | A4:3 | F#:3 | R:3 | R F#5 A | G F# C# | B4 C#5 D | A4:3 | C#5:3 | F#5:3',lh:'Gmaj7:3 Dmaj7:3 Gmaj7:3 Dmaj7:3 Gmaj7:3 Dmaj7:3 Gmaj7:3 Dmaj7:3 Gmaj7:3 Dmaj7:3 Gmaj7:3 F#m:3 Bm:3',tip:'Akordy septymowe maj7 – miękkie, „senne” brzmienie.'},
+{t:'Oda do radości – obie ręce',a:'L. van Beethoven',l:3,bpm:100,ts:4,rh:'E4 E F G | G F E D | C C D E | E:1.5 D:.5 D:2 | E E F G | G F E D | C C D E | D:1.5 C:.5 C:2',ln:'C3:4 | G2:4 | A2:2 E3:2 | G2:4 | C3:4 | G2:4 | A2:2 E3:2 | G2:2 C3:2'},
+{t:'Mazurek w a-moll',a:'etiuda w stylu polskim',l:3,bpm:120,ts:3,rh:'E5:.75 F:.25 E | D:.5 C:.5 B4:2 | C5:.75 D:.25 C | B4:.5 A:.5 G#:2 | A:.75 B:.25 C5 | D:.5 E:.5 F:2 | E:.5 D:.5 C B4 | A:3',lh:'Am:3 E:3 Am:3 E:3 Am:3 Dm:3 E:3 Am:3',tip:'Mazurek: akcent często na drugiej lub trzeciej mierze.'},
+{t:'Polka dla sąsiada',a:'etiuda',l:3,bpm:130,ts:2,rh:'G4:.5 C5:.5 E:.5 C:.5 | G4:.5 C5:.5 E:1 | F:.5 D:.5 B4:.5 G:.5 | A:.5 B:.5 C5:1 | G4:.5 C5:.5 E:.5 C:.5 | G4:.5 C5:.5 E:1 | F:.5 D:.5 B4:.5 D5:.5 | C:2',lh:'C:2 C:2 G:2 G:2 C:2 C:2 G:2 C:2'},
+{t:'Arpeggio akordów C–Am–F–G',a:'etiuda',l:3,bpm:90,ts:4,rh:'C4:.5 E:.5 G:.5 C5:.5 G4:.5 E:.5 C:1 | A3:.5 C4:.5 E:.5 A:.5 E:.5 C:.5 A3:1 | F3:.5 A:.5 C4:.5 F:.5 C:.5 A3:.5 F:1 | G3:.5 B:.5 D4:.5 G:.5 D:.5 B3:.5 G:1 | C4:4',lh:'C:4 Am:4 F:4 G:4 C:4',tip:'Najpopularniejszy układ akordów w muzyce pop.'},
+{t:'Hej, sokoły (temat ludowy)',a:'etiuda na temat ludowy',l:3,bpm:110,ts:3,rh:'E4 A A | A:1.5 B:.5 C5 | B4 A G# | A:3 | E A A | A:1.5 B:.5 C5 | D C B4 | C5:3 | E5 D C | B4:1.5 C5:.5 D | C B4 A | E4:3 | E A B | C5:1.5 B4:.5 A | G# B E | A:3',lh:'Am:3 Am:3 E:3 Am:3 Am:3 Am:3 G:3 C:3 C:3 G:3 Am:3 E:3 Am:3 Am:3 E:3 Am:3'},
+{t:'Blues w C – pierwszy chorus',a:'etiuda',l:3,bpm:100,ts:4,rh:'C5 Eb:.5 C:.5 G4:2 | C5 Eb:.5 C:.5 G4:2 | F Ab G:2 | C5 Eb C:2 | F Ab:.5 F:.5 C5:2 | F4 Ab G:2 | C5 Eb:.5 C:.5 G4:2 | Bb:.5 C5:.5 C:3 | G5 F:.5 Eb:.5 C:2 | F4 Ab G:2 | C5 Bb4 G:2 | C5:4',lh:'C7:4 C7:4 C7:4 C7:4 F7:4 F7:4 C7:4 C7:4 G7:4 F7:4 C7:4 G7:4',tip:'12-taktowy blues: forma, na której opiera się ogromna część improwizacji.'},
+{t:'Etiuda staccato',a:'etiuda',l:3,bpm:120,ts:4,rh:'C5:.5 R:.5 G4:.5 R:.5 E:.5 R:.5 G:.5 R:.5 | F:.5 R:.5 A:.5 R:.5 G:1 R:1 | E:.5 R:.5 C5:.5 R:.5 B4:.5 R:.5 D5:.5 R:.5 | C:1 G4:1 C5:2',lh:'C:4 F:2 G:2 C:2 G:2 C:4',tip:'Staccato – krótko, „odskakując” od klawisza.'},
+{t:'Kanon do śpiewu',a:'etiuda',l:3,bpm:96,ts:4,rh:'C5 B4 A G | F E F G | A G F E | D:2 G:2 | E F G A | B C5 D:2 | E D C B4 | C5:4',ln:'C3:2 G2:2 | A2:2 E2:2 | F2:2 C3:2 | G2:4 | C3:2 E3:2 | G3:2 B2:2 | C3 E3 G2 G2 | C3:4'},
+{t:'Prélude w e-moll (temat)',a:'F. Chopin (uproszczony)',l:3,bpm:60,ts:2,rh:'B4:1.5 C5:.5 | B4:2 | B:1.5 C5:.5 | B4:2 | B:1.5 C5:.5 | B4:1 A#:1 | A:2 | B:2',lh:'Em:2 B7:2 Em:2 Am:2 Am:2 F#:2 B7:2 Em:2',tip:'Melodia stoi w miejscu, akordy lewej ręki zmieniają nastrój.'},
+{t:'Romans dwóch rąk',a:'etiuda',l:3,bpm:76,ts:3,rh:'E5:2 D:.5 C:.5 | B4:2 A | C5:2 B4:.5 A:.5 | G#:3 | A:2 B | C5 D E | F:1.5 E:.5 D | E:3',ln:'A2 E3 A3 | E2 B2 E3 | A2 E3 A3 | E2 B2 E3 | F2 C3 F3 | C3 G3 C4 | D3 A3 D4 | E3 G#3 B3'},
+{t:'Pentatonika na czarnych',a:'etiuda',l:3,bpm:110,ts:4,rh:'F#4 G# A# C#5 | D# C# A#4 G# | F# A# C#5 D# | F#5:2 D#:2 | C# A#4 G# F# | A# G# F#:2 | D#4 F# G# A# | F#:4',lh:'F#:4 F#:4 B:4 F#:4 F#:4 C#:4 B:4 F#:4',tip:'Same czarne klawisze to gotowa skala pentatoniczna – nie da się zagrać „źle”.'},
+{t:'Marsz żołnierzyków',a:'etiuda',l:3,bpm:112,ts:2,rh:'G4:.75 G:.25 C5:.75 C:.25 | E:1 C:1 | D:.75 D:.25 B4:.75 G:.25 | C5:2 | E:.75 E:.25 G:.75 E:.25 | D:.5 C:.5 B4:1 | A:.75 B:.25 C5:.75 A4:.25 | G:2',lh:'C:2 C:2 G:2 C:2 C:2 G:2 F:2 G:2'},
+{t:'Walc wiedeński (temat)',a:'etiuda',l:3,bpm:150,ts:3,rh:'C5:3 | E:3 | G:3 | G:3 | G:2 E | E:3 | F:2 D | D:3 | B4:3 | D5:3 | F:3 | F:3 | F:2 D | D:3 | E:2 C | C:3',lh:'C:3 C:3 C:3 C:3 C:3 C:3 G7:3 G7:3 G7:3 G7:3 G7:3 G7:3 G7:3 G7:3 C:3 C:3'},
+{t:'Synkopa',a:'etiuda',l:3,bpm:96,ts:4,rh:'C5:.5 D:1 E:.5 R:.5 G:1.5 | E:.5 D:1 C:.5 R:.5 A4:1.5 | C5:.5 D:1 E:.5 R:.5 G:.5 A:1 | G:4',lh:'C:4 Am:4 F:4 C:4',tip:'Synkopa: akcent wypada „pomiędzy” uderzeniami.'},
+{t:'Nokturn do świeczki',a:'etiuda',l:3,bpm:66,ts:4,rh:'G5:3 F:.5 E:.5 | E:2 D:2 | C:3 B4:.5 A:.5 | G:4 | A:2 C5:2 | F:2 E:2 | D:1.5 C:.5 B4 D5 | C:4',ln:'C3:.5 G3:.5 E4:.5 G3:.5 C3:.5 G3:.5 E4:.5 G3:.5 | B2:.5 G3:.5 D4:.5 G3:.5 B2:.5 G3:.5 D4:.5 G3:.5 | A2:.5 E3:.5 C4:.5 E3:.5 A2:.5 E3:.5 C4:.5 E3:.5 | E2:.5 B2:.5 G3:.5 B2:.5 E2:.5 B2:.5 G3:.5 B2:.5 | F2:.5 C3:.5 A3:.5 C3:.5 F2:.5 C3:.5 A3:.5 C3:.5 | D2:.5 A2:.5 F3:.5 A2:.5 C3:.5 G3:.5 E4:.5 G3:.5 | G2:.5 D3:.5 B3:.5 D3:.5 G2:.5 D3:.5 F3:.5 D3:.5 | C3:4'},
+
+// ---------- POZIOM 4 ----------
+{t:'Dla Elizy (początek)',a:'L. van Beethoven',l:4,bpm:72,ts:3,rh:'E5:.5 D#:.5 | E:.5 D#:.5 E:.5 B4:.5 D5:.5 C:.5 | A4:1 R:.5 C4:.5 E:.5 A:.5 | B:1 R:.5 E4:.5 G#:.5 B:.5 | C5:1 R:.5 E4:.5 E5:.5 D#:.5 | E:.5 D#:.5 E:.5 B4:.5 D5:.5 C:.5 | A4:1 R:.5 C4:.5 E:.5 A:.5 | B:1 R:.5 E4:.5 C5:.5 B4:.5 | A:3',ln:'R:1 | R:3 | A2:.5 E3:.5 A3:.5 R:1.5 | E2:.5 E3:.5 G#3:.5 R:1.5 | A2:.5 E3:.5 A3:.5 R:1.5 | R:3 | A2:.5 E3:.5 A3:.5 R:1.5 | E2:.5 E3:.5 G#3:.5 R:1.5 | A2:.5 E3:.5 A3:.5 R:1.5'},
+{t:'Preludium C-dur (BWV 846)',a:'J. S. Bach',l:4,bpm:70,ts:4,gen:'bach'},
+{t:'Kanon D-dur (temat)',a:'J. Pachelbel',l:4,bpm:70,ts:4,rh:'F#5:2 E:2 | D:2 C#:2 | B4:2 A:2 | B:2 C#5:2 | D C# B4 A | G F# G E | D:.5 F#:.5 A:.5 G:.5 F#:.5 D:.5 F#:.5 E:.5 | D:.5 B3:.5 D4:.5 A:.5 G:.5 B:.5 A:.5 G:.5',lh:'D:2 A:2 Bm:2 F#m:2 G:2 D:2 G:2 A:2 D:2 A:2 Bm:2 F#m:2 G:2 D:2 G:2 A:2'},
+{t:'Mała serenada (początek)',a:'W. A. Mozart',l:4,bpm:120,ts:4,rh:'G5:1 R:.5 D:.5 G:1 R:.5 D:.5 | G:.5 D:.5 G:.5 B:.5 D6:2 | C6:1 R:.5 A5:.5 C6:1 R:.5 A5:.5 | C6:.5 A5:.5 F#:.5 A:.5 D:2',lh:'G:4 G:4 D:4 D:4'},
+{t:'Menuet d-moll',a:'w stylu baroku',l:4,bpm:100,ts:3,rh:'A5 D:.5 E:.5 F:.5 G:.5 | A:2 D | Bb G:.5 A:.5 Bb:.5 C6:.5 | D:2 G5 | F E:.5 D:.5 C#:.5 D:.5 | E F G | F E D | C#:3',ln:'D3:3 | F3:3 | G3:3 | Bb2:3 | A2:3 | C#3:3 | D3 G2 Bb2 | A2:3'},
+{t:'Boogie-woogie w C',a:'etiuda',l:4,bpm:120,ts:4,rh:'G4+C5:1.5 G4+C5:.5 R:2 | R:4 | G4+C5:1.5 G4+C5:.5 R:2 | Eb5:.5 E:1.5 C:2 | A4+C5:1.5 A4+C5:.5 R:2 | Eb5:.5 E:.5 C:1 R:2 | G4+C5:1.5 G4+C5:.5 R:2 | Bb4:.5 C5:1.5 R:2',ln:'C3:.5 E3:.5 G3:.5 A3:.5 Bb3:.5 A3:.5 G3:.5 E3:.5 | C3:.5 E3:.5 G3:.5 A3:.5 Bb3:.5 A3:.5 G3:.5 E3:.5 | C3:.5 E3:.5 G3:.5 A3:.5 Bb3:.5 A3:.5 G3:.5 E3:.5 | C3:.5 E3:.5 G3:.5 A3:.5 Bb3:.5 A3:.5 G3:.5 E3:.5 | F2:.5 A2:.5 C3:.5 D3:.5 Eb3:.5 D3:.5 C3:.5 A2:.5 | F2:.5 A2:.5 C3:.5 D3:.5 Eb3:.5 D3:.5 C3:.5 A2:.5 | C3:.5 E3:.5 G3:.5 A3:.5 Bb3:.5 A3:.5 G3:.5 E3:.5 | G2:.5 B2:.5 D3:.5 E3:.5 F3:.5 E3:.5 D3:.5 B2:.5',tip:'Linia basu boogie to klasyczny wzór do freestyle lewą ręką.'},
+{t:'Etiuda na gamę a-moll harmoniczną',a:'etiuda',l:4,bpm:100,ts:4,rh:'A4:.5 B:.5 C5:.5 D:.5 E:.5 F:.5 G#:.5 A:.5 | A:.5 G#:.5 F:.5 E:.5 D:.5 C:.5 B4:.5 A:.5 | E5:.5 D:.5 C:.5 B4:.5 C5:.5 D:.5 E:1 | F:.5 E:.5 D:.5 C:.5 B4:1 A:1',lh:'Am:4 Am:4 E:4 Dm:2 Am:2'},
+{t:'Habanera (temat)',a:'G. Bizet',l:4,bpm:72,ts:2,rh:'D5:.75 C#:.25 C:.5 C:.5 | B4:.5 Bb:.5 A:.75 Ab:.25 | G:.5 F:.25 F:.25 F:.5 E:.5 | F:.5 E:.5 D:1',ln:'D3:.75 A3:.25 F3:.5 A3:.5 | D3:.75 A3:.25 F3:.5 A3:.5 | D3:.75 A3:.25 F3:.5 A3:.5 | D3:.75 A3:.25 F3:.5 A3:.5',tip:'Chromatyka w dół i rytm habanery w lewej ręce.'},
+{t:'Ballada deszczowa',a:'etiuda',l:4,bpm:72,ts:4,rh:'E5:1.5 D:.5 C:1 B4:1 | A:3 E5:1 | F:1.5 E:.5 D:1 C:1 | B4:4 | C5:1.5 D:.5 E:1 A:1 | G#:3 E:1 | A:1.5 B:.5 C6:1 B5:.5 A:.5 | A:4',ln:'A2:.5 E3:.5 A3:.5 C4:.5 E3:.5 A3:.5 C4:.5 E3:.5 | F2:.5 C3:.5 F3:.5 A3:.5 C3:.5 F3:.5 A3:.5 C3:.5 | D2:.5 A2:.5 D3:.5 F3:.5 A2:.5 D3:.5 F3:.5 A2:.5 | E2:.5 B2:.5 E3:.5 G#3:.5 B2:.5 E3:.5 G#3:.5 B2:.5 | A2:.5 E3:.5 A3:.5 C4:.5 E3:.5 A3:.5 C4:.5 E3:.5 | E2:.5 B2:.5 E3:.5 G#3:.5 B2:.5 E3:.5 G#3:.5 B2:.5 | F2:.5 C3:.5 F3:.5 A3:.5 E2:.5 B2:.5 E3:.5 G#3:.5 | A2:4'},
+{t:'Ragtime dla początkujących',a:'etiuda',l:4,bpm:100,ts:2,rh:'E5:.25 F:.25 F#:.25 G:.25 R:.25 G:.5 E:.25 | C:.5 C:.25 D:.25 R:.25 E:.5 C:.25 | D:.25 E:.25 D:.25 C:.25 B4:.5 G:.5 | C5:.5 E:.5 G:1',ln:'C3:.5 E3+G3:.5 G2:.5 E3+G3:.5 | C3:.5 E3+G3:.5 G2:.5 E3+G3:.5 | G2:.5 D3+F3:.5 D3:.5 D3+F3:.5 | C3:.5 E3+G3:.5 C3:1',tip:'Lewa ręka „skacze”: bas – akord – bas – akord.'},
+{t:'Wariacje na „Panie Janie”',a:'etiuda',l:4,bpm:90,ts:4,rh:'C5:.5 B4:.5 C5:.5 D:.5 E:.5 D:.5 C:1 | C:.5 B4:.5 C5:.5 D:.5 E:.5 D:.5 C:1 | E:.5 F:.5 G:1 E:.5 F:.5 G:1 | G:.25 A:.25 G:.25 F:.25 E:.5 C:.5 G:.25 A:.25 G:.25 F:.25 E:.5 C:.5 | C:.5 G4:.5 C5:1 C:.5 G4:.5 C5:1',lh:'C:4 Am:4 F:2 G:2 C:4 C:2 G:2'},
+{t:'Arabeska (styl romantyczny)',a:'etiuda',l:4,bpm:90,ts:4,rh:'E5:.33 F:.33 G:.34 C6:2 B5:.5 A:.5 | G:.33 A:.33 G:.34 F:1 E:1 D:1 | C:.33 D:.33 E:.34 A:2 G:.5 F:.5 | E:4',lh:'C:4 G7:4 Am:2 F:2 C:4',tip:'Triole: trzy równe nuty na jedno uderzenie.'},
+{t:'Toccata w stylu barokowym',a:'etiuda',l:4,bpm:100,ts:4,rh:'A5:.25 G:.25 A:.25 E:.25 F:.25 D:.25 E:.25 C#:.25 D:1 R:1 | G:.25 F:.25 G:.25 D:.25 E:.25 C#:.25 D:.25 B4:.25 C#5:1 R:1 | D:.25 E:.25 F:.25 G:.25 A:.25 Bb:.25 A:.25 G:.25 F:.5 E:.5 D:1',ln:'D3:2 A2:2 | E2:2 A2:2 | D3:2 A2:1 D2:1'},
+{t:'Etiuda na przekładanie rąk',a:'etiuda',l:4,bpm:90,ts:4,rh:'R:2 C5:.5 E:.5 G:1 | R:2 D5:.5 F:.5 A:1 | R:2 E5:.5 G:.5 C6:1 | C6:4',ln:'C3:.5 E3:.5 G3:.5 C4:.5 R:2 | D3:.5 F3:.5 A3:.5 D4:.5 R:2 | E3:.5 G3:.5 C4:.5 E4:.5 R:2 | C3+G3:4'},
+{t:'Song do zmroku',a:'etiuda',l:4,bpm:84,ts:4,rh:'E5 D C:.5 D:1.5 | R:.5 E:.5 G:.5 E:.5 D:2 | C B4 A:.5 G:1.5 | R:.5 A:.5 C5:.5 D:.5 E:2 | E D C:.5 D:1.5 | R:.5 E:.5 G:.5 A:.5 G:2 | F E D:.5 C:1.5 | C:4',lh:'C:4 G:4 Am:4 F:4 C:4 G:4 F:2 G:2 C:4',tip:'Brzmi jak współczesna piosenka – idealne do akompaniamentu.'},
+{t:'Skoki oktawowe',a:'etiuda',l:4,bpm:90,ts:4,rh:'C4+C5 E4+E5 G4+G5 C5+C6 | B4+B5 G4+G5 D4+D5 G4+G5 | A4+A5 F4+F5 C4+C5 F4+F5 | G4+G5 G3+G4 C4+C5:2',lh:'C:4 G:4 F:4 G:2 C:2',tip:'Oktawa: kciuk i piąty palec rozciągnięte na 8 klawiszy.'},
+{t:'Nastrojowe ii–V–I',a:'etiuda jazzowa',l:4,bpm:90,ts:4,rh:'F5 E D C | B4:1.5 C5:.5 D:2 | E D C B4 | C5:4 | A4 C5 E G | F:1.5 D:.5 B4:2 | C5:4 | R:4',lh:'Dm7:4 G7:4 Cmaj7:4 Cmaj7:4 Dm7:4 G7:4 Cmaj7:4 Cmaj7:4',tip:'ii–V–I to fundament jazzowej harmonii.'},
+{t:'Polonez (temat)',a:'etiuda w stylu polskim',l:4,bpm:90,ts:3,rh:'C5:.5 C:.25 C:.25 E:.5 G:.5 C6:.5 G5:.5 | E:.5 C:.5 G4:1 R:1 | D5:.5 D:.25 D:.25 F:.5 A:.5 B:.5 G:.5 | F:.5 D:.5 B4:1 R:1 | E5:.5 E:.25 E:.25 G:.5 C6:.5 B5:.5 A:.5 | G:.5 F:.5 E:.5 D:.5 C:1',lh:'C:3 C:3 G7:3 G7:3 C:3 G:1.5 C:1.5',tip:'Charakterystyczny rytm poloneza: ósemka i dwie szesnastki.'},
+
+// ---------- POZIOM 5 ----------
+{t:'Marsz turecki (początek)',a:'W. A. Mozart',l:5,bpm:110,ts:2,rh:'B4:.25 A:.25 G#:.25 A:.25 | C5:1 D:.25 C:.25 B4:.25 C5:.25 | E:1 F:.25 E:.25 D#:.25 E:.25 | B:.25 A:.25 G#:.25 A:.25 B:.25 A:.25 G#:.25 A:.25 | C6:1 A5:.5 C6:.5 | B5:.5 A:.5 G:.5 A:.5 | E5:.5 F:.5 D:.5 C:.5 | B4:1 A:1',ln:'R:1 | A2:.5 C3+E3:.5 C3+E3:.5 C3+E3:.5 | A2:.5 C3+E3:.5 C3+E3:.5 C3+E3:.5 | A2:.5 C3+E3:.5 A2:.5 C3+E3:.5 | A2:.5 C3+E3:.5 A2:.5 C3+E3:.5 | E3:1 E3:1 | A2:.5 C3:.5 D3:.5 D#3:.5 | E3:1 E2:1'},
+{t:'Sonata „Księżycowa” (początek)',a:'L. van Beethoven',l:5,bpm:56,ts:4,gen:'moon'},
+{t:'Etiuda „Szesnastki”',a:'etiuda',l:5,bpm:96,ts:4,rh:'C5:.25 D:.25 E:.25 F:.25 G:.25 F:.25 E:.25 D:.25 C:.25 E:.25 G:.25 C6:.25 G5:.25 E:.25 C:.25 G4:.25 | A:.25 B:.25 C5:.25 D:.25 E:.25 D:.25 C:.25 B4:.25 A:.25 C5:.25 E:.25 A:.25 E:.25 C:.25 A4:.25 E:.25 | F:.25 G:.25 A:.25 B:.25 C5:.25 B4:.25 A:.25 G:.25 G:.25 A:.25 B:.25 C5:.25 D:.25 E:.25 F:.25 G:.25 | C:4',ln:'C3:2 G2:2 | A2:2 E2:2 | F2:2 G2:2 | C3+G3:4'},
+{t:'Nokturn Eb-dur (temat, uproszczony)',a:'F. Chopin',l:5,bpm:60,ts:4,rh:'Bb4:1 | G5:2.5 F:.5 G:1 F:.5 | Eb:1.5 Bb4:1 G5:2.5 C:.5 C6:1 | G5:1 Bb:1.5 Ab:.5 G:1 | F:3 G:.5 F:.5 E:1',lh:'Eb:1 Eb:4 Eb:4 Ab:4 Eb:4 Bb7:4',tip:'Rubato: melodia może „oddychać” – lekko przyspieszaj i zwalniaj.'},
+{t:'Walc minutowy (fragment)',a:'F. Chopin (uproszczony)',l:5,bpm:150,ts:3,rh:'Ab4:.5 G:.5 Ab:.5 G:.5 Ab:.5 Bb:.5 | C5:.5 Bb4:.5 Ab:.5 G:.5 Ab:.5 Bb:.5 | C5:.5 Db:.5 C:.5 Bb4:.5 Ab:.5 G:.5 | Ab:.5 Bb:.5 C5:.5 Eb:.5 Ab:.5 G:.5 | F:.5 Eb:.5 C:.5 Ab4:.5 F:.5 Eb:.5 | Db:3',lh:'Db:3 Db:3 Db:3 Ab7:3 Ab7:3 Db:3',tip:'Szybkie ósemki – graj z lekkim nadgarstkiem.'},
+{t:'Boogie Express – obie ręce',a:'etiuda',l:5,bpm:140,ts:4,rh:'Eb5:.5 E:.5 G:.5 C6:.5 R:.5 A5:.5 G:1 | Eb:.5 E:.5 C:.5 A4:.5 C5:2 | Ab:.5 A:.5 C6:.5 A5:.5 R:.5 F:.5 Eb:1 | C:.5 A4:.5 C5:1 R:2 | Eb5:.5 E:.5 G:.5 C6:.5 R:.5 A5:.5 G:1 | Bb:.5 A:.5 G:.5 E:.5 D:.5 C:1.5',ln:'C3:.5 E3:.5 G3:.5 A3:.5 Bb3:.5 A3:.5 G3:.5 E3:.5 | C3:.5 E3:.5 G3:.5 A3:.5 Bb3:.5 A3:.5 G3:.5 E3:.5 | F2:.5 A2:.5 C3:.5 D3:.5 Eb3:.5 D3:.5 C3:.5 A2:.5 | F2:.5 A2:.5 C3:.5 D3:.5 Eb3:.5 D3:.5 C3:.5 A2:.5 | C3:.5 E3:.5 G3:.5 A3:.5 Bb3:.5 A3:.5 G3:.5 E3:.5 | G2:.5 B2:.5 D3:.5 F3:.5 C3:.5 G2:.5 C3:1'},
+{t:'Inwencja w stylu Bacha',a:'etiuda kontrapunktyczna',l:5,bpm:84,ts:4,rh:'R:.25 C5:.25 D:.25 E:.25 F:.25 D:.25 E:.25 C:.25 G:.5 C6:.5 B5:.5 C6:.5 | D:.25 G5:.25 A:.25 B:.25 C6:.25 A5:.25 B:.25 G:.25 D6:.5 G6:.5 F:.5 G:.5 | E6:2 C6:2',ln:'R:2 R:.25 C3:.25 D3:.25 E3:.25 F3:.25 D3:.25 E3:.25 C3:.25 | G3:.5 G2:.5 R:1 R:.25 G3:.25 A3:.25 B3:.25 C4:.25 A3:.25 B3:.25 G3:.25 | C4:2 C3:2'},
+{t:'Ballada jazzowa',a:'etiuda jazzowa',l:5,bpm:72,ts:4,rh:'E5:1.5 D:.5 C:1 A4:1 | G:1.5 A:.5 B:1 D5:1 | C:3 R:.5 E:.5 | F:1.5 E:.5 D:1 F:1 | E:1.5 D:.5 C#:1 E:1 | D:4',lh:'Cmaj7:4 Am7:4 Dm7:2 G7:2 Fmaj7:4 Em7:2 A7:2 Dm7:4',tip:'Akordy 4-dźwiękowe: maj7, m7, 7.'},
+{t:'Toccata „Lot trzmiela” (motyw)',a:'N. Rimski-Korsakow (uproszczony)',l:5,bpm:90,ts:4,rh:'E5:.25 D#:.25 D:.25 C#:.25 D:.25 C#:.25 C:.25 B4:.25 C5:.25 B4:.25 Bb:.25 A:.25 G#:.25 G:.25 F#:.25 F:.25 | E:.25 D#:.25 D:.25 C#:.25 D:.25 C#:.25 C:.25 B3:.25 C4:.25 C#:.25 D:.25 D#:.25 E:.25 F:.25 E:.25 D#:.25 | E:2 R:2',lh:'Am:4 Am:4 E:4',tip:'Chromatyka w szesnastkach – palcowanie 1-3 na czarnych.'},
+{t:'Rapsodia improwizowana',a:'etiuda',l:5,bpm:80,ts:4,rh:'A4:.5 C5:.5 E:.5 A:.5 G:.5 E:.5 D:.5 C:.5 | D:.5 F:.5 A:.5 D6:.5 C:.5 A5:.5 G:.5 F:.5 | E:.5 G#:.5 B:.5 E6:.5 D:.5 B5:.5 G#:.5 E:.5 | A:4',ln:'A2+E3:2 A2+E3:2 | D2+A2:2 D2+A2:2 | E2+B2:2 E2+B2:2 | A1+A2:4',tip:'Arpeggia przez trzy oktawy – szybkie przesuwanie ręki.'},
+);
+
+// ---------- Generowane utwory (dopełnienie do 100) ----------
+(() => {
+  // Bach: Preludium C-dur – pierwsze 8 taktów (rozłożone akordy)
+  const bach = [['C4','E4','G4','C5','E5'],['C4','D4','A4','D5','F5'],['B3','D4','G4','D5','F5'],['C4','E4','G4','C5','E5'],['C4','E4','A4','E5','A5'],['C4','D4','F#4','A4','D5'],['B3','D4','G4','D5','G5'],['B3','C4','E4','G4','C5']];
+  const sB = SONGS.find(s => s.gen === 'bach');
+  sB.rh = bach.map(b => [0,1].map(() => 'R:.5 ' + [2,3,4,2,3,4].map(i => b[i] + ':.25').join(' ')).join(' ')).join(' | ');
+  sB.ln = bach.map(b => { const lo = P.name(P.parseNote(b[0]) - 12).replace('H','B'); const lo2 = P.name(P.parseNote(b[1]) - 12).replace('H','B'); return `${lo}:.5 ${lo2}:1.5 ${lo}:.5 ${lo2}:1.5`; }).join(' | ');
+  sB.tip = 'Prawa ręka gra rozłożony akord, lewa trzyma bas.';
+  // Beethoven: Sonata księżycowa – triole na tle basu
+  const moon = [['G#3','C#4','E4'],['G#3','C#4','E4'],['A3','C#4','E4'],['A3','D4','F#4'],['G#3','C4','F#4'],['G#3','C#4','E4'],['G#3','C#4','D#4'],['F#3','C4','D#4']];
+  const sM = SONGS.find(s => s.gen === 'moon');
+  const t3 = n => n + ':' + (1/3);
+  const bar = arr => arr.flat().map(t3).join(' ');
+  sM.rh = [bar([moon[0],moon[0],moon[0],moon[0]]), bar([moon[1],moon[1],moon[1],moon[1]]), bar([moon[2],moon[2],moon[3],moon[3]]), bar([moon[4],moon[5],moon[6],moon[7]]), bar([moon[0],moon[0],moon[0],moon[0]])].join(' | ');
+  sM.ln = ['C#3+C#2:4','B2+B1:4','A2+A1:2 F#2+F#1:2','G#2+G#1:4','C#3+C#2:4'].join(' | ');
+  sM.tip = 'Triole prawej ręki muszą płynąć równo, jak szum fal.';
+
+  // Etiudy generowane: deterministyczny generator melodii na tle progresji akordów
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const KEYS = {C:[0,2,4,5,7,9,11],G:[7,9,11,0,2,4,6],F:[5,7,9,10,0,2,4],D:[2,4,6,7,9,11,1],Am:[9,11,0,2,4,5,7],Em:[4,6,7,9,11,0,2],Dm:[2,4,5,7,9,10,0]};
+  const PROG = {C:['C','F','G','C','Am','F','G','C'],G:['G','C','D','G','Em','C','D','G'],F:['F','Bb','C','F','Dm','Bb','C','F'],D:['D','G','A','D','Bm','G','A','D'],Am:['Am','Dm','E','Am','F','Dm','E','Am'],Em:['Em','Am','B','Em','C','Am','B','Em'],Dm:['Dm','Gm','A','Dm','Bb','Gm','A','Dm']};
+  const RHY = {1:[[1,1,1,1],[2,1,1],[1,1,2],[2,2]],2:[[1,1,1,1],[2,1,1],[.5,.5,1,2],[1,1,2],[1.5,.5,2]],3:[[.5,.5,1,1,1],[1.5,.5,1,1],[.5,.5,.5,.5,2],[1,.5,.5,2]],4:[[.5,.5,.5,.5,1,1],[.75,.25,1,.5,.5,1],[.25,.25,.5,1,2],[1.5,.5,.5,.5,1]],5:[[.25,.25,.25,.25,.5,.5,1,1],[.5,.25,.25,.5,.5,2],[.25,.25,.25,.25,.25,.25,.25,.25,2]]};
+  const NAMESX = ['C','C#','D','D#','E','F','F#','G','G#','A','Bb','B'];
+  const nm = m => NAMESX[m % 12] + (Math.floor(m / 12) - 1);
+  const NAMES_T = {1:['Spacer','Krople','Zegar','Huśtawka'],2:['Poranek','Kołysanka','Wędrówka','Taniec','Sygnał'],3:['Pejzaż','Rondo','Zabawa','Mgła'],4:['Fantazja','Kaprys','Scherzo','Pieśń'],5:['Toccatina','Burza','Wir','Etiuda koncertowa']};
+  const plan = {1:['C','G','C','F'],2:['G','F','Am','D'],3:['Em','D','Dm','G'],4:['Am','F','D','Em'],5:['C','Dm','G','Am']};
+  const have = l => SONGS.filter(s => s.l === l).length;
+  for (let l = 1; l <= 5; l++) {
+    let k = 0;
+    while (have(l) < 20) {
+      const key = plan[l][k % plan[l].length], sc = KEYS[key], prog = PROG[key];
+      const minor = /m$/.test(key), tonic = sc[0];
+      const pool = []; for (let m = 59; m <= (l < 3 ? 74 : 81); m++) if (sc.includes(m % 12)) pool.push(m);
+      let cur = pool.indexOf(pool.find(m => m % 12 === tonic && m >= 60)), rh = [], bars = l < 3 ? 8 : 8;
+      for (let b = 0; b < bars; b++) {
+        const rr = RHY[l][Math.floor(rnd() * RHY[l].length)], ch = P.chord(prog[b]).map(x => x % 12);
+        const last = b === bars - 1;
+        const r = last ? [4] : rr;
+        r.forEach((d, i) => {
+          if (last) { cur = pool.findIndex(m => m % 12 === tonic && Math.abs(pool.indexOf(m) - cur) < 7); if (cur < 0) cur = pool.findIndex(m => m % 12 === tonic); }
+          else if (i === 0) { // mocna część taktu: najbliższy dźwięk akordu
+            let best = cur, bd = 99; pool.forEach((m, j) => { if (ch.includes(m % 12) && Math.abs(j - cur) < bd) { bd = Math.abs(j - cur); best = j; } }); cur = best;
+          } else { const step = l <= 2 ? [-1, 1, -1, 1, 2, -2][Math.floor(rnd() * 6)] : [-1, 1, 2, -2, 3, -3, 1, -1][Math.floor(rnd() * 8)]; cur = Math.max(0, Math.min(pool.length - 1, cur + step)); }
+          rh.push(nm(pool[cur]) + ':' + d);
+        });
+        rh.push('|');
+      }
+      const title = `${NAMES_T[l][k % NAMES_T[l].length]} ${key.replace(/m$/, '-moll').replace(/^([A-G]b?)$/, '$1-dur')}`;
+      const s = { t: title, a: 'etiuda (generowana)', l, bpm: [0, 80, 92, 100, 108, 116][l], ts: 4, rh: rh.join(' ') };
+      if (l <= 2) s.lh = prog.map(c => c + ':4').join(' ');
+      else { // lewa ręka zapisana nutami: bas + wzór
+        s.ln = prog.map(c => { const n = P.chord(c, 48).map(nm); return l === 3 ? `${n[0]}:2 ${n[1]}+${n[2]}:2` : l === 4 ? `${n[0]}:.5 ${n[2]}:.5 ${n[1]}:.5 ${n[2]}:.5 ${n[0]}:.5 ${n[2]}:.5 ${n[1]}:.5 ${n[2]}:.5` : `${nm(P.chord(c, 36)[0])}:1 ${n.join('+')}:1 ${n[0]}:1 ${n.join('+')}:1`; }).join(' | ');
+      }
+      SONGS.push(s); k++;
+    }
+  }
+  SONGS.forEach((s, i) => s.id = 's' + i);
+})();
+
+</script>
+<script>
+// Lekcje teorii i techniki. task: seq = zagraj po kolei, chords = zagraj akordy (dźwięki naraz, dowolna oktawa), any = dowolne nuty z listy klas
+const LESSONS = [
+{t:'Postawa i palce',d:'Jak siedzieć, jak trzymać dłonie, numeracja palców.',b:`
+<p>Usiądź na przedniej połowie krzesła, tak by łokcie były mniej więcej na wysokości klawiatury. Plecy proste, ramiona luźne. Stopy płasko na podłodze.</p>
+<p>Dłoń układaj tak, jakbyś trzymał w niej małą piłkę: palce lekko zaokrąglone, grasz <b>opuszkami</b>, nadgarstek nie opada poniżej klawiszy.</p>
+<p><b>Numeracja palców</b> (taka sama w obu rękach): 1 – kciuk, 2 – wskazujący, 3 – środkowy, 4 – serdeczny, 5 – mały. W nutach te cyfry nad nutami to podpowiedź palcowania.</p>
+<p>Zadanie: połóż kciuk prawej ręki na środkowym C (C4 – pierwsze C na lewo od dwóch czarnych klawiszy pośrodku) i zagraj je 4 razy.</p>`,task:{type:'seq',notes:'C4 C4 C4 C4'}},
+{t:'Mapa klawiatury',d:'Białe i czarne klawisze, grupy po 2 i 3.',b:`
+<p>Czarne klawisze tworzą powtarzające się grupy: <b>dwa</b> i <b>trzy</b>. To nasze punkty orientacyjne.</p>
+<ul><li><b>C</b> leży zawsze tuż na lewo od grupy dwóch czarnych klawiszy.</li><li><b>F</b> leży tuż na lewo od grupy trzech czarnych klawiszy.</li></ul>
+<p>Układ 12 klawiszy (7 białych + 5 czarnych) powtarza się w całej klawiaturze. Taki odcinek od C do kolejnego C to <b>oktawa</b>.</p>
+<p>Zadanie: znajdź i zagraj trzy różne C, od najniższego do najwyższego.</p>`,task:{type:'seq',notes:'C3 C4 C5'}},
+{t:'Nazwy nut',d:'C D E F G A B – nazwy angielskie.',b:`
+<p>Białe klawisze nazywamy literami: <b>C D E F G A B</b>, a potem znów C. W solmizacji: do re mi fa sol la si.</p>
+<p>W tej aplikacji używamy <b>nazw angielskich</b>, takich jak w większości kursów, aplikacji i tabów w internecie. Warto wiedzieć, że w polskich szkołach muzycznych biały klawisz B nazywa się „H”, a „B” oznacza tam czarny klawisz między A i B (u nas: B♭ albo A♯). Jeśli trafisz na polskie nuty, pamiętaj o tej różnicy.</p>
+<p>Zadanie: zagraj po kolei wszystkie białe klawisze od C4 do C5, mówiąc nazwy na głos.</p>`,task:{type:'seq',notes:'C4 D4 E4 F4 G4 A4 B4 C5'}},
+{t:'Pięciolinia i klucz wiolinowy',d:'Jak czytać nuty prawej ręki.',b:`
+<p>Nuty zapisujemy na <b>pięciolinii</b>: pięciu liniach i czterech polach między nimi. Im wyżej nuta, tym wyższy dźwięk.</p>
+<p><b>Klucz wiolinowy</b> (𝄞) zaczyna się na drugiej linii od dołu – to dźwięk G4. Stąd reszta:</p>
+<ul><li>Linie od dołu: <b>E G B D F</b> („Every Good Boy Does Fine”).</li><li>Pola od dołu: <b>F A C E</b>.</li><li>Środkowe C4 leży na dodanej linii pod pięciolinią.</li></ul>
+<p>Zadanie: zagraj nuty pokazane na pięciolinii poniżej. Ćwiczenie „Czytanie nut” w zakładce Ćwiczenia trenuje to dalej.</p>`,task:{type:'seq',notes:'E4 G4 B4 D5 F5',staff:true}},
+{t:'Rytm i metrum',d:'Cała nuta, półnuta, ćwierćnuta, ósemka, pauzy.',b:`
+<p>Długość dźwięku liczymy w <b>uderzeniach</b> (miarach). W metrum 4/4 takt ma 4 ćwierćnuty.</p>
+<ul><li>Cała nuta (pusta główka bez laski) – 4 uderzenia.</li><li>Półnuta (pusta z laską) – 2 uderzenia.</li><li>Ćwierćnuta (pełna z laską) – 1 uderzenie.</li><li>Ósemka (z chorągiewką) – pół uderzenia, liczymy „raz-i, dwa-i”.</li><li>Kropka przy nucie wydłuża ją o połowę (półnuta z kropką = 3).</li></ul>
+<p>Metrum 3/4 (walc) ma 3 uderzenia w takcie, 6/8 – dwa kołyszące uderzenia po trzy ósemki.</p>
+<p>Zadanie: włącz metronom (przycisk poniżej) i zagraj C4 na każde uderzenie przez dwa takty, licząc głośno „raz, dwa, trzy, cztery”.</p>`,task:{type:'seq',notes:'C4 C4 C4 C4 C4 C4 C4 C4',metro:true}},
+{t:'Pozycja pięciu palców',d:'Pierwsze melodie bez patrzenia na ręce.',b:`
+<p>Postaw prawą rękę tak: 1 na C, 2 na D, 3 na E, 4 na F, 5 na G. Każdy palec ma „swój” klawisz – nie musisz przesuwać dłoni.</p>
+<p>Lewa ręka: 5 na C3, 4 na D3, 3 na E3, 2 na F3, 1 (kciuk) na G3.</p>
+<p>Wszystkie utwory z poziomu 1 mieszczą się prawie w tej pozycji. Staraj się patrzeć na ekran, nie na dłonie.</p>
+<p>Zadanie: zagraj w górę i w dół.</p>`,task:{type:'seq',notes:'C4 D4 E4 F4 G4 F4 E4 D4 C4'}},
+{t:'Półtony, krzyżyki i bemole',d:'Czarne klawisze i ich nazwy.',b:`
+<p>Odległość między sąsiednimi klawiszami (białym i czarnym albo E–F, B–C) to <b>półton</b>. Dwa półtony to <b>cały ton</b>.</p>
+<ul><li><b>Krzyżyk ♯</b> podwyższa nutę o półton: C♯, F♯.</li><li><b>Bemol ♭</b> obniża o półton: E♭, B♭.</li><li>C♯ i D♭ to ten sam klawisz (enharmonia).</li><li><b>Kasownik ♮</b> odwołuje znak.</li></ul>
+<p>Zadanie: zagraj C♯4, E♭4 (= D♯4), F♯4 i B♭4 (= A♯4).</p>`,task:{type:'seq',notes:'C#4 D#4 F#4 A#4'}},
+{t:'Gama C-dur i przekładanie kciuka',d:'Jak zagrać więcej niż 5 nut płynnie.',b:`
+<p><b>Gama</b> to 8 kolejnych dźwięków tonacji. Gama durowa ma układ tonów: <b>cały, cały, pół, cały, cały, cały, pół</b>.</p>
+<p>Palcowanie prawej ręki w górę: <b>1-2-3</b>, kciuk przechodzi pod palcem 3 na F, potem <b>1-2-3-4-5</b>. W dół: 5-4-3-2-1, palec 3 przechodzi nad kciukiem na E.</p>
+<p>Lewa ręka w górę: 5-4-3-2-1, palec 3 nad kciukiem, 3-2-1.</p>
+<p>Zadanie: gama C-dur w górę i w dół, równo jak metronom.</p>`,task:{type:'seq',notes:'C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4',metro:true}},
+{t:'Klucz basowy i lewa ręka',d:'Nuty niskie, czyli partia lewej ręki.',b:`
+<p><b>Klucz basowy</b> (𝄢) zaznacza kropkami czwartą linię – to F3. Lewa ręka zwykle gra z tego klucza.</p>
+<ul><li>Linie od dołu: <b>G B D F A</b> („Good Boys Do Fine Always”).</li><li>Pola od dołu: <b>A C E G</b>.</li><li>Środkowe C4 jest na dodanej linii nad pięciolinią basową.</li></ul>
+<p>Zadanie: zagraj lewą ręką C3 D3 E3 F3 G3 i z powrotem.</p>`,task:{type:'seq',notes:'C3 D3 E3 F3 G3 F3 E3 D3 C3',staff:'bass'}},
+{t:'Interwały',d:'Odległości między dźwiękami – podstawa słuchu.',b:`
+<p><b>Interwał</b> to odległość między dwoma dźwiękami. Licz białe klawisze włącznie z oboma krańcami:</p>
+<ul><li>C–D sekunda, C–E <b>tercja</b>, C–F kwarta, C–G <b>kwinta</b>, C–A seksta, C–B septyma, C–C <b>oktawa</b>.</li><li>Tercja wielka (C–E, 4 półtony) brzmi jasno, tercja mała (C–E♭, 3 półtony) – smutno.</li></ul>
+<p>W ćwiczeniu „Słuch” rozpoznajesz interwały na ucho – to ogromna pomoc przy grze ze słuchu i improwizacji.</p>
+<p>Zadanie: zagraj od C4 tercję, kwintę i oktawę (C–E, C–G, C–C).</p>`,task:{type:'seq',notes:'C4 E4 C4 G4 C4 C5'}},
+{t:'Akordy: dur i moll',d:'Trójdźwięk – trzy nuty naraz.',b:`
+<p><b>Trójdźwięk</b> budujemy z co drugiego białego klawisza: pryma, tercja, kwinta (palce 1-3-5).</p>
+<ul><li><b>Dur</b> (wesoły): tercja wielka + mała. C-dur = C E G.</li><li><b>Moll</b> (smutny): tercja mała + wielka. a-moll = A C E. c-moll = C E♭ G.</li></ul>
+<p>Oznaczenia: C = C-dur, Cm lub c = c-moll, Am = a-moll.</p>
+<p>Zadanie: zagraj akordy naraz: C, potem Am, potem Cm. Trzymaj wszystkie trzy klawisze jednocześnie.</p>`,task:{type:'chords',chords:['C','Am','Cm']}},
+{t:'Cztery akordy, tysiąc piosenek',d:'C – G – Am – F i funkcje harmoniczne.',b:`
+<p>W tonacji C-dur najważniejsze akordy to: <b>C</b> (I, tonika – „dom”), <b>F</b> (IV, subdominanta – „wyjście”), <b>G</b> (V, dominanta – „napięcie”, chce wrócić do C) i <b>Am</b> (vi – smutny krewny C).</p>
+<p>Progresja <b>C – G – Am – F</b> (I–V–vi–IV) to podstawa ogromnej liczby piosenek pop. Inne popularne: C–Am–F–G, Am–F–C–G.</p>
+<p>Wygodne przejścia (bez skakania): C = C E G, G = B D G, Am = A C E, F = A C F (przewroty – następna lekcja).</p>
+<p>Zadanie: zagraj po kolei akordy C, G, Am, F.</p>`,task:{type:'chords',chords:['C','G','Am','F']}},
+{t:'Przewroty akordów',d:'Płynne przejścia między akordami.',b:`
+<p>Te same trzy dźwięki można ułożyć w innej kolejności – to <b>przewroty</b>:</p>
+<ul><li>Postać zasadnicza: C E G.</li><li>I przewrót: E G C (najniższa tercja).</li><li>II przewrót: G C E (najniższa kwinta).</li></ul>
+<p>Dzięki przewrotom ręka przesuwa się minimalnie: C (C E G) → F (C F A) → G (B D G) → C (C E G). To brzmi profesjonalnie i jest łatwiejsze!</p>
+<p>Zadanie: zagraj C, F, G, C w dowolnych przewrotach.</p>`,task:{type:'chords',chords:['C','F','G','C']}},
+{t:'Akompaniament lewej ręki',d:'Bas, akord, arpeggio – jak „podłożyć” piosenkę.',b:`
+<p>Najprostsze sposoby grania akordu lewą ręką:</p>
+<ul><li><b>Blok</b>: cały akord na „raz”, trzymany przez takt.</li><li><b>Bas + akord</b> („um-pa”): na „raz” sam podstawowy dźwięk nisko, na „dwa” akord.</li><li><b>Walc</b> (3/4): bas – akord – akord.</li><li><b>Arpeggio</b>: dźwięki akordu jeden po drugim, np. C–G–E–G.</li><li><b>Oktawy</b>: sam podstawowy dźwięk w oktawie – mocno i rockowo.</li></ul>
+<p>W zakładce Utwory przy poziomie 2+ włącz „Akompaniament lewej ręki”, a we Freestyle wybierz styl podkładu.</p>
+<p>Zadanie: zagraj lewą ręką arpeggio C3 G3 E4 G3, potem F2 C3 A3 C3.</p>`,task:{type:'seq',notes:'C3 G3 E4 G3 F2 C3 A3 C3'}},
+{t:'Tonacje i znaki przykluczowe',d:'Koło kwintowe, gamy G, F, D i molowe.',b:`
+<p>Znaki przy kluczu mówią, w jakiej <b>tonacji</b> jest utwór. Każda kolejna tonacja w kole kwintowym dodaje jeden znak:</p>
+<ul><li>G-dur – F♯. D-dur – F♯ C♯. A-dur – F♯ C♯ G♯.</li><li>F-dur – B♭. B♭-dur – B♭ E♭.</li><li>Każda tonacja durowa ma <b>równoległą molową</b> z tymi samymi znakami, zaczynającą się tercję małą niżej: C-dur ↔ a-moll, G-dur ↔ e-moll.</li></ul>
+<p>Gama molowa naturalna: A B C D E F G A. Harmoniczna podwyższa 7. stopień: …F <b>G♯</b> A.</p>
+<p>Zadanie: zagraj gamę G-dur.</p>`,task:{type:'seq',notes:'G4 A4 B4 C5 D5 E5 F#5 G5'}},
+{t:'Dynamika, artykulacja i pedał',d:'Jak grać muzycznie, a nie tylko poprawnie.',b:`
+<ul><li><b>Dynamika</b>: <i>p</i> (piano, cicho), <i>mf</i> (średnio), <i>f</i> (forte, głośno), crescendo (coraz głośniej), diminuendo (coraz ciszej). Na prawdziwym pianinie zależy od szybkości uderzenia.</li>
+<li><b>Legato</b> – dźwięki połączone, palec puszcza klawisz dopiero gdy następny gra. <b>Staccato</b> (kropka nad nutą) – krótko, z odbiciem.</li>
+<li><b>Pedał prawy</b> (sustain) przedłuża dźwięki. Zasada: naciśnij pedał <i>tuż po</i> zagraniu nowego akordu, puść i wciśnij ponownie przy zmianie harmonii.</li>
+<li><b>Frazowanie</b> – śpiewaj melodię w głowie, oddychaj na końcu fraz.</li></ul>
+<p>Zadanie: zagraj C-D-E-F-G legato (płynnie), a potem te same nuty staccato.</p>`,task:{type:'seq',notes:'C4 D4 E4 F4 G4 C4 D4 E4 F4 G4'}},
+{t:'Akordy septymowe',d:'Brzmienie jazzu, bluesa i soulu.',b:`
+<p>Dodając do trójdźwięku jeszcze jedną tercję, dostajemy <b>czterodźwięk</b>:</p>
+<ul><li><b>G7</b> (dominantowy): G B D F – mocne napięcie, idealne przed C.</li><li><b>Cmaj7</b>: C E G B – miękki, „marzycielski”.</li><li><b>Dm7</b>: D F A C – łagodny moll.</li></ul>
+<p>Progresja <b>Dm7 – G7 – Cmaj7</b> (ii–V–I) to podstawa jazzu.</p>
+<p>Zadanie: zagraj Dm7, G7, Cmaj7.</p>`,task:{type:'chords',chords:['Dm7','G7','Cmaj7']}},
+{t:'Skala pentatoniczna i bluesowa',d:'Najbezpieczniejsze skale do improwizacji.',b:`
+<p><b>Pentatonika</b> ma 5 dźwięków i nie zawiera półtonów, dlatego prawie każda kombinacja brzmi dobrze.</p>
+<ul><li>C-dur pentatonika: C D E G A.</li><li>a-moll pentatonika: A C D E G (te same dźwięki!).</li><li>Same <b>czarne klawisze</b> to pentatonika F♯/G♭.</li><li><b>Skala bluesowa</b> C: C E♭ F F♯ G B♭ – z „brudną” nutą F♯ (blue note).</li></ul>
+<p>Zadanie: zagraj skalę bluesową C w górę.</p>`,task:{type:'seq',notes:'C4 D#4 F4 F#4 G4 A#4 C5'}},
+{t:'Pierwsza improwizacja',d:'Motyw, pytanie i odpowiedź, rytm.',b:`
+<p>Freestyle to nie losowe klawisze – to <b>opowiadanie historii dźwiękami</b>. Kilka zasad:</p>
+<ol><li><b>Zacznij od rytmu.</b> Zagraj jedną nutę w ciekawym rytmie. Rytm jest ważniejszy niż wysokość.</li><li><b>Motyw:</b> wymyśl krótką frazę (3–5 nut) i powtarzaj ją, zmieniając trochę: wyżej, niżej, inny rytm.</li><li><b>Pytanie – odpowiedź:</b> fraza kończąca się „w powietrzu” (na G lub D), potem fraza kończąca się na C.</li><li><b>Mniej znaczy więcej:</b> rób pauzy. Słuchaj podkładu.</li><li><b>Akordowe nuty na mocną część:</b> na „raz” graj nutę z bieżącego akordu, między – co chcesz ze skali.</li><li><b>Lewa ręka trzyma groove</b>, prawa śpiewa.</li></ol>
+<p>Przejdź do zakładki <b>Freestyle</b>: włącz podkład, a podświetlone klawisze pokażą bezpieczną skalę i dźwięki bieżącego akordu.</p>
+<p>Zadanie: zagraj dowolne 12 nut ze skali pentatonicznej C (C D E G A).</p>`,task:{type:'any',pcs:[0,2,4,7,9],count:12}},
+{t:'Jak ćwiczyć, żeby robić postępy',d:'Plan sesji i nawyki.',b:`
+<ul><li><b>Codziennie 20–30 minut</b> daje więcej niż 3 godziny raz w tygodniu.</li><li>Plan sesji: 5 min rozgrzewki (gamy, pięć palców) → 5 min czytania nut → 10–15 min utworu → 5 min freestyle.</li><li><b>Wolno = szybko.</b> Ćwicz w tempie, w którym nie robisz błędów (suwak tempa w Utworach), potem przyspieszaj o 5–10%.</li><li>Trudny fragment ćwicz osobno: najpierw każda ręka oddzielnie, potem razem.</li><li>Nagrywaj się (przycisk nagrywania we Freestyle) i słuchaj z dystansu.</li><li>Ucz się utworów, które lubisz – motywacja jest najważniejsza.</li></ul>
+<p>Gratulacje – znasz już wszystkie podstawy! Dalej: kolejne poziomy utworów i codzienny freestyle.</p>`,task:null},
+];
+
+// Plan nauki: tygodnie -> co robić
+const PATH = [
+{w:'Tydzień 1',t:'Pierwsze dźwięki',x:'Lekcje 1–3, ćwiczenie „Znajdź klawisz”, utwory 1–5 z poziomu 1.'},
+{w:'Tydzień 2',t:'Czytanie nut',x:'Lekcje 4–6, „Czytanie nut” (klucz wiolinowy), reszta poziomu 1.'},
+{w:'Tydzień 3–4',t:'Gamy i obie ręce',x:'Lekcje 7–9, ćwiczenia „Gamy” i „Rytm”, poziom 2 z akompaniamentem.'},
+{w:'Tydzień 5–6',t:'Akordy',x:'Lekcje 10–13, „Akordy” i „Słuch”, poziom 3, pierwsze proste podkłady we Freestyle.'},
+{w:'Tydzień 7–9',t:'Tonacje i muzykalność',x:'Lekcje 14–15, gamy w nowych tonacjach, poziom 4 (najpierw tempo 60%).'},
+{w:'Tydzień 10–12',t:'Jazz, blues i freestyle',x:'Lekcje 16–18, codziennie 10 min Freestyle (blues, pop, ballada), poziom 5.'},
+{w:'Dalej',t:'Własny styl',x:'Graj ulubione piosenki ze słuchu: znajdź tonację, akordy I–IV–V–vi, improwizuj melodię.'},
+];
+
+</script>
+<script>
+// Aplikacja: stan, plan nauki, lekcje, utwory
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV = ['', 'Start', 'Łatwy', 'Średni', 'Średnio-zaawansowany', 'Zaawansowany'];
+const plChord = c => c;
+const ST = (() => { let d = {}; try { d = JSON.parse(localStorage.getItem('pianino') || '{}'); } catch (e) {} d.les ||= {}; d.songs ||= {}; d.ex ||= {}; return d; })();
+const save = () => { try { localStorage.setItem('pianino', JSON.stringify(ST)); } catch (e) {} };
+let cleanup = []; // funkcje sprzątające bieżący widok
+const addClean = f => cleanup.push(f);
+function leave() { cleanup.forEach(f => { try { f(); } catch (e) {} }); cleanup = []; P.KB.cls('hint', []); P.KB.cls('sc', []); P.KB.cls('root', []); }
+function listen(fn) { addClean(P.on(fn)); }
+function range(notes, pad = 2) { // dopasuj klawiaturę do zakresu
+  if (!notes.length) return;
+  let lo = Math.min(...notes), hi = Math.max(...notes);
+  lo = Math.floor(lo / 12) * 12; hi = Math.ceil((hi + 1) / 12) * 12;
+  const oct = +$('#oct').value; while ((hi - lo) / 12 < oct) { if (hi < 84 && (hi - Math.max(...notes)) <= (Math.min(...notes) - lo)) hi += 12; else if (lo > 36) lo -= 12; else hi += 12; }
+  P.KB.range(lo, hi);
+}
+function defRange() { const o = +$('#oct').value; const lo = o >= 4 ? 36 : 48; P.KB.range(lo, lo + o * 12); }
+
+// metronom
+const Metro = (() => {
+  let id = null, next = 0, beat = 0;
+  function start(bpm, ts = 4, cb) {
+    stop(); const c = P.ac(); next = c.currentTime + 0.1; beat = 0; const spb = 60 / bpm;
+    id = setInterval(() => { while (next < c.currentTime + 0.15) { P.click(next, beat % ts === 0); const b = beat, t = next; cb && setTimeout(() => cb(b), Math.max(0, (t - c.currentTime) * 1000)); next += spb; beat++; } }, 30);
+  }
+  function stop() { clearInterval(id); id = null; }
+  return { start, stop, get on() { return id != null; } };
+})();
+
+// ---------- widok: plan nauki ----------
+function viewStart(el) {
+  const sDone = Object.keys(ST.songs).length, stars = Object.values(ST.songs).reduce((a, b) => a + b, 0);
+  const lDone = Object.keys(ST.les).length;
+  el.innerHTML = `
+  <div class="prog">
+   <div>Lekcje<b>${lDone}/${LESSONS.length}</b><div class="bar"><i style="width:${lDone / LESSONS.length * 100}%"></i></div></div>
+   <div>Utwory zagrane<b>${sDone}/${SONGS.length}</b><div class="bar"><i style="width:${sDone}%"></i></div></div>
+   <div>Gwiazdki<b>${stars}/${SONGS.length * 3}</b><div class="bar"><i style="width:${stars / SONGS.length / 3 * 100}%"></i></div></div>
+   <div>Rekord w czytaniu nut<b>${ST.ex.read || 0}</b>poprawnych z rzędu</div>
+  </div>
+  <div class="split">
+   <div><h2>Twój plan nauki</h2><p class="muted">Około 3 miesięcy po 20–30 minut dziennie. Każda sesja: rozgrzewka → czytanie nut → utwór → 5 minut freestyle.</p>
+    <ol class="path">${PATH.map(p => `<li><b>${p.w}: ${p.t}</b><br><span class="muted">${p.x}</span></li>`).join('')}</ol></div>
+   <div><h2>Dzisiejsza sesja</h2><div class="panel">
+    <p>Następna lekcja: <b>${esc(LESSONS[nextLesson()]?.t || 'wszystkie ukończone!')}</b></p>
+    <div class="row"><button class="btn" id="goL">Otwórz lekcję</button><button class="btn alt" id="goE">Rozgrzewka: czytanie nut</button></div>
+    <p style="margin-top:16px">Proponowany utwór: <b>${esc(suggest().t)}</b> <span class="lvl">${suggest().l}</span></p>
+    <div class="row"><button class="btn y" id="goS">Graj utwór</button><button class="btn alt" id="goF">Freestyle</button></div></div>
+    <h3>Jak grać w aplikacji</h3>
+    <ul><li>Klawiatura na dole działa myszką i dotykiem (możesz przesuwać palcem).</li><li>Klawiatura komputera: dolny rząd Z X C V B N M = białe klawisze od C4, S D G H J = czarne; rząd Q W E R T Y U = od C5. Klawisze − i = zmieniają oktawę.</li><li><b>Pianino cyfrowe:</b> połącz je z komputerem kablem USB (gniazdo „USB to Host” w pianinie – zwykle kabel USB-B, taki jak do drukarki) lub przez interfejs MIDI, otwórz aplikację w Chrome albo Edge i zezwól na dostęp do MIDI. Pasek nad klawiaturą pokaże „Wykryto klawiaturę MIDI”. Status MIDI: <b id="midist">sprawdzam…</b></li><li>Niebieski klawisz = co zagrać teraz. Żółte = skala we Freestyle.</li></ul></div>
+  </div>`;
+  const ms = $('#midist'); if (ms) ms.textContent = P.midiStatus();
+  $('#goL').onclick = () => go('lekcje', nextLesson());
+  $('#goE').onclick = () => go('cwiczenia', 'read');
+  $('#goS').onclick = () => go('utwory', suggest().id);
+  $('#goF').onclick = () => go('freestyle');
+  defRange();
+}
+const nextLesson = () => { const i = LESSONS.findIndex((_, i) => !ST.les[i]); return i < 0 ? LESSONS.length - 1 : i; };
+const suggest = () => SONGS.find(s => !ST.songs[s.id]) || SONGS[99];
+
+// ---------- widok: lekcje ----------
+function viewLessons(el, arg) {
+  if (arg != null && LESSONS[arg]) return lesson(el, +arg);
+  el.innerHTML = `<h2>Lekcje</h2><p class="muted">Przejdź je po kolei – każda kończy się krótkim zadaniem na klawiaturze.</p>
+  <div class="grid">${LESSONS.map((l, i) => `<button class="card" data-i="${i}"><small>Lekcja ${i + 1} ${ST.les[i] ? '<span class="done">✓ ukończona</span>' : ''}</small><h3>${esc(l.t)}</h3><small>${esc(l.d)}</small></button>`).join('')}</div>`;
+  el.querySelectorAll('.card').forEach(b => b.onclick = () => go('lekcje', b.dataset.i));
+  defRange();
+}
+function lesson(el, i) {
+  const L = LESSONS[i], T = L.task;
+  el.innerHTML = `<div class="lesson"><button class="btn alt" id="back">← Wszystkie lekcje</button>
+   <p class="muted" style="margin-top:16px">Lekcja ${i + 1} z ${LESSONS.length}</p><h2>${esc(L.t)}</h2>${L.b}</div>
+   ${T ? `<div class="panel"><h3>Zadanie</h3><svg class="staff" id="lst"></svg><div class="big" id="ltarget"></div><div class="fb" id="lfb"></div>
+   <div class="row"><button class="btn alt" id="ldemo">Posłuchaj</button>${T.metro ? '<button class="btn alt" id="lmet">Metronom 70</button>' : ''}<button class="btn alt" id="lreset">Od nowa</button></div></div>` : ''}
+   <div class="row" style="margin-top:16px">${i > 0 ? '<button class="btn alt" id="prev">← Poprzednia</button>' : ''}<button class="btn" id="done">${ST.les[i] ? 'Ukończona ✓ — dalej' : T ? 'Pomiń i oznacz jako ukończoną' : 'Oznacz jako ukończoną'}</button></div>`;
+  $('#back').onclick = () => go('lekcje');
+  if ($('#prev')) $('#prev').onclick = () => go('lekcje', i - 1);
+  const finish = () => { ST.les[i] = 1; save(); go('lekcje', Math.min(i + 1, LESSONS.length - 1)); };
+  $('#done').onclick = finish;
+  defRange();
+  if (!T) return;
+  const fb = $('#lfb'), tg = $('#ltarget');
+  let pos = 0;
+  const win = () => { fb.className = 'fb ok'; fb.textContent = 'Świetnie! Zadanie wykonane.'; ST.les[i] = 1; save(); $('#done').textContent = 'Dalej →'; P.KB.cls('hint', []); };
+  if (T.metro) { const b = $('#lmet'); b.onclick = () => { if (Metro.on) { Metro.stop(); b.textContent = 'Metronom 70'; } else { Metro.start(70, 4); b.textContent = 'Zatrzymaj metronom'; } }; addClean(Metro.stop); }
+  if (T.type === 'seq') {
+    const notes = T.notes.split(' ').map(P.parseNote); range(notes);
+    const evs = notes.map(m => ({ notes: [m], dur: 1 }));
+    const draw = () => { P.staff($('#lst'), evs, { cur: pos, clef: T.staff === 'bass' || Math.max(...notes) < 60 ? 'bass' : 'treble', window: 10 }); tg.textContent = pos < notes.length ? P.name(notes[pos]) : '✓'; P.KB.cls('hint', pos < notes.length ? [notes[pos]] : []); };
+    draw();
+    $('#ldemo').onclick = () => { const t = P.now(); notes.forEach((m, j) => P.voice(m, t + j * 0.5, 0.45)); };
+    $('#lreset').onclick = () => { pos = 0; evs.forEach(e => e.cls = ''); fb.textContent = ''; draw(); };
+    listen((ty, m) => { if (ty !== 'down' || pos >= notes.length) return;
+      if (m === notes[pos]) { evs[pos].cls = 'ok'; pos++; P.KB.flash(m, 'good'); fb.textContent = ''; if (pos === notes.length) win(); }
+      else { P.KB.flash(m, 'wrong'); fb.className = 'fb bad'; fb.textContent = `To ${P.name(m)} — szukamy ${P.name(notes[pos])}`; }
+      draw(); });
+  } else if (T.type === 'chords') {
+    const cs = T.chords; range([48, 72]);
+    const draw = () => { const c = cs[pos]; tg.textContent = c ? plChord(c) : '✓'; const n = c ? P.chord(c, 60) : []; P.KB.cls('hint', n); P.staff($('#lst'), cs.map((c, j) => ({ notes: P.chord(c, 60), dur: 2, cls: j < pos ? 'ok' : '', chord: plChord(c) })), { cur: pos, letters: true }); };
+    draw();
+    $('#ldemo').onclick = () => { const t = P.now(); cs.forEach((c, j) => P.chord(c, 60).forEach(m => P.voice(m, t + j * 1, 0.9))); };
+    $('#lreset').onclick = () => { pos = 0; fb.textContent = ''; draw(); };
+    listen(ty => { if (ty !== 'down' || pos >= cs.length) return; const need = P.chord(cs[pos]).map(x => x % 12); const have = new Set([...P.held].map(x => x % 12));
+      if (need.every(x => have.has(x))) { pos++; fb.className = 'fb ok'; fb.textContent = 'Dobrze!'; if (pos === cs.length) win(); draw(); } });
+  } else if (T.type === 'any') {
+    let n = 0; range([60, 84]); P.KB.cls('sc', new Set(Array.from({ length: 60 }, (_, k) => k + 36).filter(m => T.pcs.includes(m % 12))));
+    tg.textContent = `0 / ${T.count}`; $('#lst').style.display = 'none';
+    $('#ldemo').onclick = () => { const t = P.now(); [60, 62, 64, 67, 69, 67, 64, 62, 60].forEach((m, j) => P.voice(m, t + j * 0.3, 0.3)); };
+    $('#lreset').onclick = () => { n = 0; tg.textContent = `0 / ${T.count}`; };
+    listen(ty => { if (ty !== 'down' || n >= T.count) return; n++; tg.textContent = `${n} / ${T.count}`; if (n === T.count) win(); });
+  }
+}
+
+// ---------- utwory: budowa zdarzeń ----------
+function build(song) {
+  const spb = 1; const evs = []; let t = 0;
+  P.parse(song.rh).forEach(e => { e.notes.forEach(m => evs.push({ t, m, d: e.dur, h: 'r' })); t += e.dur; });
+  let total = t; t = 0;
+  if (song.ln) { P.parse(song.ln).forEach(e => { e.notes.forEach(m => evs.push({ t, m, d: e.dur, h: 'l' })); t += e.dur; }); total = Math.max(total, t); }
+  const chords = []; t = 0;
+  if (song.lh) P.parseChords(song.lh).forEach(c => { if (c.sym !== 'R') chords.push({ t, sym: c.sym, d: c.dur }); t += c.dur; });
+  return { evs, chords, total, spb };
+}
+function steps(B, hand) { // grupuj wymagane nuty po czasie
+  const req = B.evs.filter(e => hand === 'both' || e.h === (hand === 'left' ? 'l' : 'r'));
+  const map = new Map();
+  req.forEach(e => { const k = Math.round(e.t * 1000); if (!map.has(k)) map.set(k, { t: e.t, notes: [], pcs: null, d: e.d }); map.get(k).notes.push(e.m); });
+  if (hand !== 'right' && !B.evs.some(e => e.h === 'l')) B.chords.forEach(c => { const k = Math.round(c.t * 1000); if (!map.has(k)) map.set(k, { t: c.t, notes: [], d: c.d }); map.get(k).pcs = P.chord(c.sym).map(x => x % 12); map.get(k).sym = c.sym; });
+  return [...map.values()].sort((a, b) => a.t - b.t);
+}
+function staffEvents(B, h) { // dla pięciolinii: zdarzenia jednej ręki z pauzami
+  const list = B.evs.filter(e => e.h === h), out = []; let t = 0; const g = new Map();
+  list.forEach(e => { const k = Math.round(e.t * 1000); if (!g.has(k)) g.set(k, { t: e.t, notes: [], dur: e.d }); g.get(k).notes.push(e.m); });
+  [...g.values()].sort((a, b) => a.t - b.t).forEach(e => { if (e.t - t > 0.01) out.push({ t, notes: [], dur: e.t - t }); out.push(e); t = e.t + e.dur; });
+  B.chords.forEach(c => { const e = out.find(o => Math.abs(o.t - c.t) < 0.01); if (e) e.chord = plChord(c.sym); });
+  return out;
+}
+
+// ---------- widok: utwory ----------
+let songFilter = { l: 0, q: '' };
+function viewSongs(el, arg) {
+  if (arg) { const s = SONGS.find(s => s.id === arg); if (s) return player(el, s); }
+  el.innerHTML = `<h2>100 utworów</h2><p class="muted">Pięć poziomów po 20 utworów: melodie ludowe i klasyczne z domeny publicznej oraz etiudy pisane pod naukę. Gwiazdki zdobywasz w trybie „W tempie”.</p>
+  <div class="row" style="margin-bottom:14px"><div class="tabs2" id="lvls">${[0, 1, 2, 3, 4, 5].map(l => `<button class="btn alt" aria-pressed="${songFilter.l === l}" data-l="${l}">${l ? l + '. ' + LV[l] : 'Wszystkie'}</button>`).join('')}</div>
+  <input id="q" type="search" placeholder="Szukaj tytułu…" value="${esc(songFilter.q)}" style="min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 12px;background:var(--bg);color:var(--ink);flex:1 1 200px"></div>
+  <div class="grid" id="slist"></div>`;
+  const draw = () => {
+    const q = songFilter.q.toLowerCase();
+    $('#slist').innerHTML = SONGS.map((s, i) => [s, i]).filter(([s]) => (!songFilter.l || s.l === songFilter.l) && (!q || s.t.toLowerCase().includes(q) || s.a.toLowerCase().includes(q)))
+      .map(([s, i]) => `<button class="card" data-id="${s.id}"><small><span class="lvl">${s.l}</span>nr ${i + 1} · ${esc(s.a)}</small><h3 style="margin:.3em 0">${esc(s.t)}</h3><small><span class="stars">${'★'.repeat(ST.songs[s.id] || 0)}${'☆'.repeat(3 - (ST.songs[s.id] || 0))}</span> · ${s.bpm} BPM · ${s.ln ? 'obie ręce' : s.lh ? 'melodia + akordy' : 'jedna ręka'}</small></button>`).join('');
+    $('#slist').querySelectorAll('.card').forEach(b => b.onclick = () => go('utwory', b.dataset.id));
+  };
+  $('#lvls').onclick = e => { const b = e.target.closest('button'); if (!b) return; songFilter.l = +b.dataset.l; $('#lvls').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); };
+  $('#q').oninput = e => { songFilter.q = e.target.value; draw(); };
+  draw(); defRange();
+}
+
+function player(el, s) {
+  const B = build(s), hasL = B.evs.some(e => e.h === 'l'), idx = SONGS.indexOf(s);
+  el.innerHTML = `<button class="btn alt" id="back">← Lista utworów</button>
+  <div class="row" style="margin-top:14px;justify-content:space-between"><div><small class="muted"><span class="lvl">${s.l}</span>${LV[s.l]} · nr ${idx + 1} · ${esc(s.a)}</small><h2 style="margin:.2em 0">${esc(s.t)}</h2></div><div class="stars" style="font-size:28px">${'★'.repeat(ST.songs[s.id] || 0)}${'☆'.repeat(3 - (ST.songs[s.id] || 0))}</div></div>
+  ${s.tip ? `<p class="muted">${esc(s.tip)}</p>` : ''}
+  <svg class="staff" id="st1"></svg>${hasL ? '<svg class="staff" id="st2" style="margin-top:8px"></svg>' : ''}
+  <div class="panel">
+   <div class="row">
+    <label>Tryb <select id="mode"><option value="learn">Nauka – czeka na Ciebie</option><option value="tempo">W tempie – na gwiazdki</option><option value="listen">Posłuchaj</option></select></label>
+    <label>Ręce <select id="hand"><option value="right">Prawa</option>${hasL || B.chords.length ? `<option value="left">Lewa${hasL ? '' : ' (akordy)'}</option><option value="both">Obie</option>` : ''}</select></label>
+    <label>Tempo <input id="tempo" type="range" min="40" max="120" step="5" value="${s.l >= 4 ? 70 : 100}"> <span id="tv"></span></label>
+    <label><input type="checkbox" id="acc" checked> Graj drugą rękę za mnie</label>
+    <label><input type="checkbox" id="met"> Metronom</label>
+   </div>
+   <div class="row" style="margin-top:12px"><button class="btn y" id="play">▶ Start</button><button class="btn alt" id="stop">■ Stop</button>
+   ${idx > 0 ? '<button class="btn alt" id="prevS">← Poprzedni</button>' : ''}${idx < SONGS.length - 1 ? '<button class="btn alt" id="nextS">Następny →</button>' : ''}</div>
+   <div class="fb" id="sfb" style="margin-top:10px"></div><div class="bar"><i id="sbar"></i></div>
+  </div>`;
+  $('#back').onclick = () => go('utwory');
+  if ($('#prevS')) $('#prevS').onclick = () => go('utwory', SONGS[idx - 1].id);
+  if ($('#nextS')) $('#nextS').onclick = () => go('utwory', SONGS[idx + 1].id);
+  const tv = () => $('#tv').textContent = Math.round(s.bpm * $('#tempo').value / 100) + ' BPM'; $('#tempo').oninput = tv; tv();
+  range(B.evs.map(e => e.m).concat(B.chords.length ? [48, 59] : []));
+  const RS = staffEvents(B, 'r'), LS = hasL ? staffEvents(B, 'l') : [];
+  const draw = (t) => {
+    const ci = (arr) => { let k = -1; arr.forEach((e, j) => { if (e.t <= t + 1e-3) k = j; }); return k; };
+    P.staff($('#st1'), RS, { cur: ci(RS), window: 12 });
+    if (hasL) P.staff($('#st2'), LS, { cur: ci(LS), clef: 'bass', window: 12 });
+  };
+  draw(0);
+  let run = null; const fb = $('#sfb');
+  const stop = () => { if (run) { run.stop(); run = null; } P.KB.cls('hint', []); };
+  addClean(stop);
+  $('#stop').onclick = () => { stop(); fb.textContent = ''; };
+  $('#play').onclick = () => { stop(); P.ac();
+    const mode = $('#mode').value, hand = $('#hand').value, bpm = s.bpm * $('#tempo').value / 100;
+    run = (mode === 'learn' ? learnRun : playRun)(s, B, { mode, hand, bpm, acc: $('#acc').checked, met: $('#met').checked, draw, fb, bar: $('#sbar') });
+  };
+}
+// tryb nauki: czeka na poprawne nuty
+function learnRun(s, B, o) {
+  const S = steps(B, o.hand); let i = 0, pressed = new Set(), errors = 0;
+  const show = () => { const st = S[i]; o.draw(st ? st.t : B.total); P.KB.cls('hint', st ? (st.notes.length ? st.notes : P.chord(st.sym, 48)) : []);
+    o.bar.style.width = (i / S.length * 100) + '%';
+    o.fb.className = 'fb'; o.fb.textContent = st ? (st.sym ? `Akord ${plChord(st.sym)}` + (st.notes.length ? ' + ' + st.notes.map(m => P.name(m)).join(' ') : '') : st.notes.map(m => P.name(m)).join(' + ')) : ''; };
+  const acc = (st) => { if (!o.acc) return; // druga ręka
+    const other = B.evs.filter(e => Math.abs(e.t - st.t) < 1e-3 && (o.hand === 'right' ? e.h === 'l' : o.hand === 'left' ? e.h === 'r' : false));
+    other.forEach(e => P.voice(e.m, null, e.d * 60 / o.bpm, 0.5));
+    if (o.hand === 'right' && !B.evs.some(e => e.h === 'l')) B.chords.filter(c => Math.abs(c.t - st.t) < 1e-3).forEach(c => P.chord(c.sym, 48).forEach(m => P.voice(m, null, c.d * 60 / o.bpm, 0.4)));
+  };
+  // nuty drugiej ręki/akordy, które wypadają pomiędzy krokami
+  const between = (a, b) => { if (!o.acc) return; const sec = 60 / o.bpm; const t0 = P.now();
+    B.evs.filter(e => e.t > a + 1e-3 && e.t < b - 1e-3 && (o.hand === 'right' ? e.h === 'l' : o.hand === 'left' ? e.h === 'r' : false)).forEach(e => P.voice(e.m, t0 + (e.t - a) * sec, e.d * sec, 0.5));
+    if (o.hand === 'right' && !B.evs.some(e => e.h === 'l')) B.chords.filter(c => c.t > a + 1e-3 && c.t < b - 1e-3).forEach(c => P.chord(c.sym, 48).forEach(m => P.voice(m, t0 + (c.t - a) * sec, c.d * sec, 0.4)));
+  };
+  if (S.length) acc(S[0]);
+  show();
+  const off = P.on((ty, m) => { if (ty !== 'down' || i >= S.length) return; const st = S[i];
+    const ok = st.notes.includes(m) || (st.pcs && st.pcs.includes(m % 12));
+    if (!ok) { errors++; P.KB.flash(m, 'wrong'); o.fb.className = 'fb bad'; o.fb.textContent = `${P.name(m)} – spróbuj ${st.notes.length ? st.notes.map(x => P.name(x)).join(' + ') : 'akord ' + plChord(st.sym)}`; return; }
+    pressed.add(m);
+    const heldPc = new Set([...P.held].map(x => x % 12));
+    const done = st.notes.every(n => pressed.has(n) || P.held.has(n)) && (!st.pcs || st.pcs.every(p => heldPc.has(p)));
+    if (done) { P.KB.flash(m, 'good'); const prevT = st.t; i++; pressed = new Set();
+      if (i < S.length) { between(prevT, S[i].t); acc(S[i]); show(); }
+      else { show(); o.fb.className = 'fb ok'; o.fb.textContent = `Brawo! Utwór zagrany${errors ? ` (pomyłek: ${errors})` : ' bez pomyłek'}. Teraz spróbuj trybu „W tempie”.`; if (!ST.songs[s.id]) { ST.songs[s.id] = 0; save(); } }
+    }
+  });
+  return { stop: off };
+}
+// tryb w tempie / posłuchaj
+function playRun(s, B, o) {
+  const sec = 60 / o.bpm, c = P.ac(), lead = 4 * sec / (s.ts === 6 ? 2 : 1) * (s.ts === 3 ? 0.75 : 1);
+  const t0 = c.currentTime + 0.3 + (o.mode === 'tempo' ? s.ts * sec : 0);
+  const voices = [], listenMode = o.mode === 'listen';
+  const mine = e => !listenMode && (o.hand === 'both' || e.h === (o.hand === 'left' ? 'l' : 'r'));
+  const lhChordsMine = !listenMode && o.hand !== 'right' && !B.evs.some(e => e.h === 'l');
+  B.evs.forEach(e => { if (listenMode || (!mine(e) && o.acc)) voices.push(P.voice(e.m, t0 + e.t * sec, e.d * sec * 0.95, e.h === 'l' ? 0.55 : 0.75)); });
+  if (listenMode || (o.acc && !lhChordsMine)) B.chords.forEach(ch => P.chord(ch.sym, 48).forEach(m => voices.push(P.voice(m, t0 + ch.t * sec, ch.d * sec * 0.95, 0.4))));
+  if (o.mode === 'tempo') for (let b = 0; b < s.ts; b++) P.click(c.currentTime + 0.3 + b * sec, b === 0);
+  if (o.met) for (let b = 0; b * 1 < B.total; b++) P.click(t0 + b * sec, b % s.ts === 0);
+  const S = listenMode ? [] : steps(B, o.hand); const need = S.map(st => ({ ...st, left: new Set(st.notes), pcl: st.pcs ? new Set(st.pcs) : null, hit: false }));
+  let wrong = 0, raf;
+  const total = need.reduce((a, st) => a + st.notes.length + (st.pcl ? st.pcl.size : 0), 0);
+  let got = 0;
+  const off = listenMode ? () => {} : P.on((ty, m) => { if (ty !== 'down') return; const bt = (c.currentTime - t0) / sec;
+    const cand = need.find(st => Math.abs(st.t - bt) < 0.45 && (st.left.has(m) || (st.pcl && st.pcl.has(m % 12))));
+    if (cand) { if (cand.left.delete(m)) got++; else if (cand.pcl && cand.pcl.delete(m % 12)) got++; P.KB.flash(m, 'good'); }
+    else { wrong++; P.KB.flash(m, 'wrong'); } });
+  o.fb.className = 'fb'; o.fb.textContent = o.mode === 'tempo' ? 'Odliczanie…' : 'Słuchaj i patrz na podświetlenia';
+  const tick = () => { const bt = (c.currentTime - t0) / sec; o.draw(Math.max(0, bt));
+    o.bar.style.width = Math.max(0, Math.min(100, bt / B.total * 100)) + '%';
+    if (listenMode) { const now = B.evs.filter(e => e.t <= bt && e.t + e.d > bt).map(e => e.m); P.KB.cls('hint', now); }
+    else { const up = need.find(st => st.t + 0.3 > bt); P.KB.cls('hint', up ? (up.notes.length ? up.notes : P.chord(up.sym, 48)) : []); if (bt > 0 && o.mode === 'tempo') o.fb.textContent = `Trafione: ${got}/${total}`; }
+    if (bt > B.total + 0.5) { end(); return; } raf = requestAnimationFrame(tick); };
+  raf = requestAnimationFrame(tick);
+  function end() { cancelAnimationFrame(raf); off(); P.KB.cls('hint', []); if (listenMode) { o.fb.textContent = ''; return; }
+    const acc = Math.max(0, (got - wrong * 0.5) / Math.max(1, total)); const stars = acc >= 0.95 ? 3 : acc >= 0.8 ? 2 : acc >= 0.6 ? 1 : 0;
+    const pct = $('#tempo').value; const earned = pct >= 100 ? stars : Math.min(stars, pct >= 80 ? 2 : 1);
+    o.fb.className = 'fb ' + (stars ? 'ok' : 'bad');
+    o.fb.textContent = `Wynik: ${Math.round(acc * 100)}% · ${'★'.repeat(earned)}${'☆'.repeat(3 - earned)}${pct < 100 && stars > earned ? ' (pełne gwiazdki w tempie 100%)' : ''}`;
+    if (earned > (ST.songs[s.id] || 0) || ST.songs[s.id] == null) { ST.songs[s.id] = Math.max(earned, ST.songs[s.id] || 0); save(); } }
+  return { stop() { cancelAnimationFrame(raf); off(); voices.forEach(v => P.release(v)); } };
+}
+
+</script>
+<script>
+// Ćwiczenia, freestyle i nawigacja
+const EX = [
+ {id:'find',t:'Znajdź klawisz',d:'Pokazuje nazwę – zagraj ją w dowolnej oktawie.'},
+ {id:'read',t:'Czytanie nut',d:'Nuta na pięciolinii – zagraj dokładnie ten dźwięk.'},
+ {id:'ear',t:'Słuch: interwały',d:'Posłuchaj dwóch dźwięków i nazwij odległość.'},
+ {id:'echo',t:'Słuch: powtórz melodię',d:'Aplikacja gra krótką frazę, Ty ją powtarzasz.'},
+ {id:'scale',t:'Gamy',d:'Gamy durowe, molowe i pentatoniki z podpowiedzią palcowania.'},
+ {id:'chord',t:'Akordy',d:'Losowy akord – zagraj wszystkie jego dźwięki naraz.'},
+ {id:'rhythm',t:'Rytm',d:'Wystukaj wzór rytmiczny razem z metronomem.'},
+];
+const rand = a => a[Math.floor(Math.random() * a.length)];
+const PCN = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const SCALES = {dur:[0,2,4,5,7,9,11],'moll naturalna':[0,2,3,5,7,8,10],'moll harmoniczna':[0,2,3,5,7,8,11],'pentatonika dur':[0,2,4,7,9],'pentatonika moll':[0,3,5,7,10],bluesowa:[0,3,5,6,7,10],dorycka:[0,2,3,5,7,9,10],miksolidyjska:[0,2,4,5,7,9,10]};
+
+function viewEx(el, arg) {
+  if (arg && EX.find(e => e.id === arg)) return exercise(el, arg);
+  el.innerHTML = `<h2>Ćwiczenia</h2><p class="muted">Codzienna rozgrzewka: 2–3 ćwiczenia po kilka minut. Rekordy zapisują się automatycznie.</p>
+  <div class="grid">${EX.map(e => `<button class="card" data-id="${e.id}"><h3>${e.t}</h3><small>${e.d}</small>${ST.ex[e.id] ? `<small class="done">Rekord: ${ST.ex[e.id]}</small>` : ''}</button>`).join('')}</div>`;
+  el.querySelectorAll('.card').forEach(b => b.onclick = () => go('cwiczenia', b.dataset.id));
+  defRange();
+}
+function exercise(el, id) {
+  const E = EX.find(e => e.id === id);
+  el.innerHTML = `<button class="btn alt" id="back">← Ćwiczenia</button><h2 style="margin-top:14px">${E.t}</h2><p class="muted">${E.d}</p>
+   <div class="panel"><div class="row" id="opts"></div><svg class="staff" id="est" style="margin-top:12px"></svg><div class="big" id="etg"></div><div class="row" id="ebtn" style="justify-content:center"></div><div class="fb" id="efb"></div>
+   <p class="muted" style="text-align:center" id="escore"></p></div>`;
+  $('#back').onclick = () => go('cwiczenia');
+  const fb = $('#efb'), tg = $('#etg'), sc = $('#escore'), svg = $('#est'), opts = $('#opts'), btns = $('#ebtn');
+  let streak = 0, best = ST.ex[id] || 0, good = 0, all = 0;
+  const score = () => sc.textContent = `Poprawne: ${good}/${all} · seria: ${streak} · rekord: ${best}`;
+  const ok = (msg = 'Dobrze!') => { good++; all++; streak++; if (streak > best) { best = streak; ST.ex[id] = best; save(); } fb.className = 'fb ok'; fb.textContent = msg; score(); };
+  const bad = msg => { all++; streak = 0; fb.className = 'fb bad'; fb.textContent = msg; score(); };
+  score();
+  ({ find, read, ear, echo, scale, chord, rhythm })[id]();
+
+  function find() {
+    svg.style.display = 'none'; defRange(); let cur;
+    opts.innerHTML = `<label>Zakres <select id="o1"><option value="w">Tylko białe</option><option value="a">Białe i czarne</option></select></label>`;
+    const nx = () => { const pool = $('#o1').value === 'w' ? [0,2,4,5,7,9,11] : [...Array(12).keys()]; let n; do n = rand(pool); while (n === cur); cur = n; tg.textContent = PCN[cur]; };
+    $('#o1').onchange = nx; nx();
+    listen((t, m) => { if (t !== 'down') return; if (m % 12 === cur) { ok(); P.KB.flash(m, 'good'); nx(); } else { P.KB.flash(m, 'wrong'); bad(`To było ${PCN[m % 12]}`); } });
+  }
+  function read() {
+    let cur;
+    opts.innerHTML = `<label>Klucz <select id="o1"><option value="t">Wiolinowy (prawa ręka)</option><option value="b">Basowy (lewa ręka)</option><option value="x">Oba na zmianę</option></select></label>
+     <label>Poziom <select id="o2"><option value="1">C4–G4 (pięć palców)</option><option value="2" selected>Cała pięciolinia, białe</option><option value="3">Z linii dodanymi i krzyżykami</option></select></label>
+     <label><input type="checkbox" id="o3" checked> Pokaż nazwy na klawiszach</label>`;
+    const nx = () => { const cl = $('#o1').value === 'x' ? rand(['t', 'b']) : $('#o1').value, lv = +$('#o2').value;
+      let lo, hi; if (cl === 't') [lo, hi] = lv === 1 ? [60, 67] : lv === 2 ? [64, 77] : [57, 84]; else [lo, hi] = lv === 1 ? [48, 55] : lv === 2 ? [43, 57] : [36, 64];
+      const pool = []; for (let m = lo; m <= hi; m++) if (lv === 3 || !P.isBlack(m)) pool.push(m);
+      let n; do n = rand(pool); while (n === cur && pool.length > 1); cur = n; cur.cl = cl;
+      P.staff(svg, [{ notes: [cur], dur: 1 }], { cur: -1, clef: cl === 't' ? 'treble' : 'bass', window: 1, letters: false });
+      tg.textContent = ''; P.KB.range(cl === 't' ? 48 : 36, cl === 't' ? 84 : 72); P.KB.setLabel($('#o3').checked ? $('#lbl').value : 'none'); };
+    opts.onchange = nx; nx(); addClean(() => P.KB.setLabel($('#lbl').value));
+    listen((t, m) => { if (t !== 'down') return; if (m === cur) { P.KB.flash(m, 'good'); ok(`Tak, ${P.name(m)}`); nx(); } else { P.KB.flash(m, 'wrong'); bad(m % 12 === cur % 12 ? `Dobra nuta, zła oktawa – szukamy ${P.name(cur)}` : `To ${P.name(m)}, a nuta to ${P.name(cur)}`); } });
+  }
+  function ear() {
+    svg.style.display = 'none'; defRange();
+    const IV = [['pryma',0],['sekunda mała',1],['sekunda wielka',2],['tercja mała',3],['tercja wielka',4],['kwarta',5],['tryton',6],['kwinta',7],['seksta mała',8],['seksta wielka',9],['septyma mała',10],['septyma wielka',11],['oktawa',12]];
+    opts.innerHTML = `<label>Zestaw <select id="o1"><option value="0">Łatwy: tercja, kwinta, oktawa</option><option value="1">Średni: + sekunda, kwarta, seksta</option><option value="2">Wszystkie</option></select></label><label>Sposób <select id="o2"><option value="m">Po kolei</option><option value="h">Razem</option></select></label>`;
+    let cur, base;
+    const set = () => [[4,7,12],[2,3,4,5,7,9,12],IV.map(x => x[1])][+$('#o1').value];
+    const play = () => { const t = P.now(), h = $('#o2').value === 'h'; P.voice(base, t, 0.9); P.voice(base + cur, t + (h ? 0 : 0.7), 0.9); };
+    const nx = () => { base = 55 + Math.floor(Math.random() * 12); cur = rand(set()); tg.textContent = '?';
+      btns.innerHTML = '<button class="btn y" id="rep">▶ Zagraj ponownie</button>' + IV.filter(x => set().includes(x[1])).map(x => `<button class="btn alt" data-v="${x[1]}">${x[0]}</button>`).join('');
+      $('#rep').onclick = play; btns.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { if (+b.dataset.v === cur) { ok(`Tak – ${b.textContent}`); P.KB.cls('hint', [base, base + cur]); setTimeout(() => { P.KB.cls('hint', []); nx(); }, 1200); } else bad(`Nie, spróbuj jeszcze raz (posłuchaj ponownie)`); });
+      setTimeout(play, 300); };
+    opts.onchange = nx; nx();
+  }
+  function echo() {
+    svg.style.display = 'none'; range([60, 72]);
+    opts.innerHTML = `<label>Długość <select id="o1"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label><label>Dźwięki <select id="o2"><option value="5">C–G (5 palców)</option><option value="p">Pentatonika C</option><option value="d">Gama C-dur</option></select></label><label><input type="checkbox" id="o3"> Pokazuj podpowiedź</label>`;
+    let mel = [], pos = 0;
+    const play = () => { const t = P.now(); mel.forEach((m, i) => P.voice(m, t + i * 0.45, 0.4)); };
+    const nx = () => { const pool = { 5: [60,62,64,65,67], p: [60,62,64,67,69,72], d: [60,62,64,65,67,69,71,72] }[$('#o2').value];
+      mel = [60]; for (let i = 1; i < +$('#o1').value; i++) { const j = pool.indexOf(mel[i - 1]); mel.push(pool[Math.max(0, Math.min(pool.length - 1, j + rand([-2, -1, 1, 1, 2])))]); }
+      pos = 0; tg.textContent = mel.map(() => '•').join(' '); btns.innerHTML = '<button class="btn y" id="rep">▶ Posłuchaj</button>'; $('#rep').onclick = play;
+      P.KB.cls('hint', $('#o3').checked ? [mel[0]] : []); setTimeout(play, 300); fb.textContent = 'Pierwsza nuta to zawsze C4.'; fb.className = 'fb'; };
+    opts.onchange = nx; nx();
+    listen((t, m) => { if (t !== 'down' || pos >= mel.length) return;
+      if (m === mel[pos]) { pos++; tg.textContent = mel.map((x, i) => i < pos ? P.name(x, false) : '•').join(' '); P.KB.cls('hint', $('#o3').checked && pos < mel.length ? [mel[pos]] : []); if (pos === mel.length) { ok('Idealnie powtórzone!'); setTimeout(nx, 1100); } }
+      else { P.KB.flash(m, 'wrong'); bad('Nie ta nuta – posłuchaj jeszcze raz i zacznij od początku'); pos = 0; tg.textContent = mel.map(() => '•').join(' '); } });
+  }
+  function scale() {
+    opts.innerHTML = `<label>Tonika <select id="o1">${PCN.map((n, i) => `<option value="${i}">${n}</option>`).join('')}</select></label>
+     <label>Skala <select id="o2">${Object.keys(SCALES).map(k => `<option>${k}</option>`).join('')}</select></label>
+     <label>Ręka <select id="o3"><option value="r">Prawa</option><option value="l">Lewa</option></select></label>
+     <label>Oktawy <select id="o4"><option>1</option><option>2</option></select></label>`;
+    let seq = [], pos = 0, fing = [];
+    const FR = { r: [1,2,3,1,2,3,4,5], l: [5,4,3,2,1,3,2,1] };
+    const nx = () => { const r = +$('#o1').value, iv = SCALES[$('#o2').value], oc = +$('#o4').value, h = $('#o3').value, base = (h === 'r' ? 60 : 48) + r;
+      const up = []; for (let o = 0; o < oc; o++) iv.forEach(i => up.push(base + o * 12 + i)); up.push(base + oc * 12);
+      seq = up.concat(up.slice(0, -1).reverse()); pos = 0;
+      fing = iv.length === 7 && oc === 1 ? FR[h].concat(FR[h].slice(0, -1).reverse()) : [];
+      range(seq); draw(); fb.textContent = fing.length ? 'Palcowanie: ' + fing.join('-') : 'Palcowanie dobieraj tak, by kciuk nie grał czarnych klawiszy.'; fb.className = 'fb'; };
+    const draw = () => { P.staff(svg, seq.map((m, i) => ({ notes: [m], dur: 1, cls: i < pos ? 'ok' : '' })), { cur: pos, clef: seq[0] < 58 ? 'bass' : 'treble', window: 10 }); tg.textContent = pos < seq.length ? P.name(seq[pos]) + (fing[pos] ? ` (palec ${fing[pos]})` : '') : '✓'; P.KB.cls('hint', pos < seq.length ? [seq[pos]] : []); P.KB.cls('sc', new Set(seq)); };
+    btns.innerHTML = '<button class="btn alt" id="dm">▶ Posłuchaj</button>'; $('#dm').onclick = () => { const t = P.now(); seq.forEach((m, i) => P.voice(m, t + i * 0.3, 0.3)); };
+    opts.onchange = nx; nx();
+    listen((t, m) => { if (t !== 'down' || pos >= seq.length) return; if (m === seq[pos]) { pos++; draw(); if (pos === seq.length) { ok('Gama zagrana!'); setTimeout(() => { pos = 0; draw(); }, 1200); } } else { P.KB.flash(m, 'wrong'); bad(`To ${P.name(m)}`); } });
+  }
+  function chord() {
+    svg.style.display = 'none'; range([48, 72]);
+    opts.innerHTML = `<label>Rodzaj <select id="o1"><option value="0">Dur (białe toniki)</option><option value="1">Dur i moll</option><option value="2">Wszystkie tonacje dur/moll</option><option value="3">+ septymowe</option></select></label><label><input type="checkbox" id="o2"> Podpowiedź na klawiszach</label>`;
+    let cur;
+    const nx = () => { const lv = +$('#o1').value, roots = lv < 2 ? ['C','D','E','F','G','A','B'] : ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+      const types = [[''], ['', 'm'], ['', 'm'], ['', 'm', '7', 'maj7', 'm7']][lv]; let c; do c = rand(roots) + rand(types); while (c === cur); cur = c;
+      tg.textContent = plChord(cur); P.KB.cls('hint', $('#o2').checked ? P.chord(cur, 60) : []);
+      btns.innerHTML = '<button class="btn alt" id="dm">▶ Jak brzmi?</button><button class="btn alt" id="sk">Pokaż dźwięki</button>';
+      $('#dm').onclick = () => P.chord(cur, 60).forEach(m => P.voice(m, null, 1.2)); $('#sk').onclick = () => { P.KB.cls('hint', P.chord(cur, 60)); fb.className = 'fb'; fb.textContent = P.chord(cur, 60).map(m => P.name(m, false)).join(' – '); }; };
+    opts.onchange = nx; nx();
+    listen(t => { if (t !== 'down') return; const need = P.chord(cur).map(x => x % 12), have = new Set([...P.held].map(x => x % 12));
+      if (need.every(x => have.has(x))) { ok(`${plChord(cur)} = ${P.chord(cur, 60).map(m => P.name(m, false)).join(' ')}`); setTimeout(nx, 700); } });
+  }
+  function rhythm() {
+    svg.style.display = 'none'; defRange();
+    const PAT = [[1,1,1,1],[2,2],[1,1,2],[2,1,1],[.5,.5,1,1,1],[1,.5,.5,2],[1.5,.5,2],[.5,.5,.5,.5,1,1],[.75,.25,1,.75,.25,1],[1,.5,.5,.5,.5,1],[.5,1,.5,2]];
+    const SYM = d => ({ 4: '𝅝', 2: '𝅗𝅥', 1: '♩', .5: '♪', 1.5: '♩.', .75: '♪.', .25: '𝅘𝅥𝅯' }[d] || '♩');
+    opts.innerHTML = `<label>Tempo <select id="o1"><option>60</option><option selected>80</option><option>100</option></select></label>`;
+    let pat, t0, taps = [], live = false;
+    btns.innerHTML = '<button class="btn y" id="go">▶ Start (1 takt odliczania)</button><button class="btn alt" id="nw">Nowy rytm</button>';
+    const nx = () => { pat = rand(PAT); tg.textContent = pat.map(SYM).join(' '); fb.className = 'fb'; fb.textContent = 'Naciśnij Start, odczekaj 4 kliknięcia i stukaj dowolnym klawiszem.'; };
+    $('#nw').onclick = nx; nx();
+    $('#go').onclick = () => { const bpm = +$('#o1').value, sec = 60 / bpm, c = P.ac(); t0 = c.currentTime + 0.2 + 4 * sec; taps = []; live = true;
+      for (let b = 0; b < 8; b++) P.click(c.currentTime + 0.2 + b * sec, b % 4 === 0);
+      setTimeout(() => { live = false; const exp = []; let t = 0; pat.forEach(d => { exp.push(t); t += d; });
+        const err = exp.map(e => { const near = taps.reduce((a, x) => Math.abs(x - e) < Math.abs(a - e) ? x : a, 99); return Math.abs(near - e); });
+        const hits = err.filter(x => x < 0.2).length, extra = Math.max(0, taps.length - exp.length);
+        if (hits === exp.length && !extra) ok(`Świetnie! Średnie odchylenie ${Math.round(err.reduce((a, b) => a + b, 0) / err.length * sec * 1000)} ms`); else bad(`Trafione ${hits}/${exp.length}${extra ? `, za dużo uderzeń: ${extra}` : ''}. Licz na głos: „raz-i dwa-i…”`); }, (0.2 + 8.5 * sec) * 1000); };
+    listen((t, m) => { if (t !== 'down' || !live) return; taps.push((P.now() - t0) / (60 / +$('#o1').value)); });
+  }
+}
+
+// ---------- FREESTYLE ----------
+const STYLES = {
+ pop:{n:'Pop (I–V–vi–IV)',prog:['I','V','vi','IV'],bpm:96,ts:4},
+ ballada:{n:'Ballada (vi–IV–I–V)',prog:['vi','IV','I','V'],bpm:72,ts:4},
+ blues:{n:'Blues 12-taktowy',prog:['I7','I7','I7','I7','IV7','IV7','I7','I7','V7','IV7','I7','V7'],bpm:100,ts:4,scale:'bluesowa'},
+ boogie:{n:'Boogie-woogie',prog:['I7','I7','I7','I7','IV7','IV7','I7','I7','V7','IV7','I7','V7'],bpm:130,ts:4,scale:'bluesowa'},
+ jazz:{n:'Jazz ii–V–I',prog:['ii7','V7','Imaj7','Imaj7'],bpm:110,ts:4},
+ walc:{n:'Walc (I–IV–V–I)',prog:['I','IV','V7','I'],bpm:140,ts:3},
+ moll:{n:'Smutny moll (i–VI–III–VII)',prog:['vi','IV','I','V'],bpm:84,ts:4,scale:'pentatonika moll',minor:true},
+ epic:{n:'Filmowy (vi–IV–I–V wolno)',prog:['vi','vi','IV','IV','I','I','V','V'],bpm:66,ts:4,minor:true},
+};
+const DEG = { I: [0, ''], ii: [2, 'm'], iii: [4, 'm'], IV: [5, ''], V: [7, ''], vi: [9, 'm'], I7: [0, '7'], IV7: [5, '7'], V7: [7, '7'], ii7: [2, 'm7'], Imaj7: [0, 'maj7'] };
+const IDEAS = [
+ 'Zagraj tylko jedną nutę (tonikę) – ale w ciekawym rytmie. Rytm robi muzykę!',
+ 'Wymyśl motyw z 3 nut i powtórz go 4 razy, za każdym razem zmieniając jedną nutę.',
+ 'Pytanie i odpowiedź: 2 takty kończ na „niepewnej” nucie (5. stopień), 2 takty na tonice.',
+ 'Na „raz” każdego taktu graj nutę z bieżącego akordu (podświetlenie mocniejsze).',
+ 'Zrób pauzę na cały takt. Cisza też jest muzyką.',
+ 'Graj tylko po czarnych klawiszach (w trybie bluesa w C lub w tonacji F#).',
+ 'Zacznij nisko i powoli „wspinaj się” melodią do góry przez 8 taktów.',
+ 'Graj w oktawach: ta sama melodia kciukiem i piątym palcem.',
+ 'Lewa ręka: sam bas na „raz”. Prawa: ósemki ze skali.',
+ 'Zagraj melodię znanego utworu (np. Oda do radości) w rytmie podkładu.',
+ 'Ozdobnik: przed nutą docelową zagraj szybko nutę półton niżej.',
+ 'Powtarzaj jedną frazę coraz głośniej i szybciej – zbuduj napięcie.',
+];
+function viewFree(el) {
+  el.innerHTML = `<h2>Freestyle</h2><p class="muted">Wybierz styl i tonację, włącz podkład i graj. Żółte klawisze to bezpieczna skala, mocniej podświetlone – dźwięki bieżącego akordu. Na nie najlepiej trafiać na „raz”.</p>
+  <div class="split"><div class="panel">
+   <div class="row"><label>Styl <select id="fs">${Object.entries(STYLES).map(([k, s]) => `<option value="${k}">${s.n}</option>`).join('')}</select></label>
+   <label>Tonacja <select id="fk">${PCN.map((n, i) => `<option value="${i}">${n}</option>`).join('')}</select></label></div>
+   <div class="row" style="margin-top:10px"><label>Skala <select id="fsc">${Object.keys(SCALES).map(k => `<option>${k}</option>`).join('')}</select></label>
+   <label>Tempo <input type="range" id="ft" min="50" max="180" value="96"> <span id="ftv"></span></label></div>
+   <div class="row" style="margin-top:10px"><label><input type="checkbox" id="fd" checked> Perkusja</label><label><input type="checkbox" id="fb" checked> Bas</label><label><input type="checkbox" id="fc" checked> Akordy</label></div>
+   <div class="row" style="margin-top:14px"><button class="btn y" id="fgo">▶ Podkład</button><button class="btn alt" id="frec">● Nagrywaj</button><button class="btn alt" id="fpl" disabled>▶ Odsłuchaj nagranie</button><button class="btn alt" id="fcr">Gra w echo</button></div>
+  </div>
+  <div class="panel" style="text-align:center"><small class="muted">Teraz gra akord</small><div class="big" id="fch">–</div><div class="chips" id="fprog" style="justify-content:center"></div>
+   <p id="fidea" style="margin-top:16px;font-weight:600"></p><button class="btn alt" id="fnext">Inny pomysł</button><p class="fb" id="ffb"></p></div></div>
+  <h3>Ściągawka improwizatora</h3>
+  <div class="grid">
+   <div class="panel" style="margin:0"><b>Bezpieczne nuty</b><p class="muted">Pentatonika (5 dźwięków) prawie nigdy nie brzmi źle. Pełna skala daje więcej koloru, ale 4. i 7. stopień rozwiązuj krokiem.</p></div>
+   <div class="panel" style="margin:0"><b>Lewa ręka</b><p class="muted">Gdy podkład ma wyłączone akordy – graj je sam: bas na „raz”, akord na „dwa” i „cztery”.</p></div>
+   <div class="panel" style="margin:0"><b>Frazowanie</b><p class="muted">Fraza = zdanie. 2 takty grasz, 2 takty słuchasz. Kończ frazy na dźwiękach akordu.</p></div>
+   <div class="panel" style="margin:0"><b>Blues</b><p class="muted">Przesuwaj palcem z E♭ na E (blue note) – to „bluesowy” jęk. Powtarzaj krótkie riffy.</p></div>
+  </div>`;
+  let style = STYLES.pop, key = 0, timer = null, next = 0, step = 0, rec = [], recOn = false, recT0 = 0, voices = [];
+  const scaleSet = () => { const iv = SCALES[$('#fsc').value], s = new Set(); for (let m = 21; m < 109; m++) if (iv.includes((m - key + 120) % 12)) s.add(m); return s; };
+  const chordOf = (d) => { const [o, t] = DEG[d]; return PCN[(key + o) % 12].replace('H', 'B') + t; };
+  const showProg = (cur = -1) => { $('#fprog').innerHTML = style.prog.map((d, i) => `<span class="chip ${i === cur ? 'on' : ''}">${plChord(chordOf(d))}</span>`).join(''); };
+  const hl = (sym) => { P.KB.cls('sc', scaleSet()); const pcs = sym ? P.chord(sym).map(x => x % 12) : []; P.KB.cls('root', new Set([...Array(88).keys()].map(i => i + 21).filter(m => pcs.includes(m % 12)))); };
+  const applyStyle = () => { const k = $('#fs').value; style = STYLES[k]; key = +$('#fk').value; if (style.minor && !$('#fk').dataset.touched) { /* moll: tonacja względna */ }
+    $('#fsc').value = style.scale || (style.minor ? 'pentatonika moll' : 'pentatonika dur'); $('#ft').value = style.bpm; $('#ftv').textContent = style.bpm + ' BPM'; if (style.minor) key = key; showProg(); hl(null); };
+  // w stylach molowych skala liczona od vi stopnia
+  const scaleRootFix = () => { if (style.minor) { const iv = SCALES[$('#fsc').value]; return iv; } };
+  $('#fs').onchange = applyStyle; $('#fk').onchange = () => { $('#fk').dataset.touched = 1; key = +$('#fk').value; showProg(); hl(null); };
+  $('#fsc').onchange = () => hl(null); $('#ft').oninput = () => $('#ftv').textContent = $('#ft').value + ' BPM';
+  applyStyle(); range([48, 84]);
+  // w moll: skala od szóstego stopnia tonacji durowej (np. C → a-moll)
+  const realScale = () => { const iv = SCALES[$('#fsc').value], root = style.minor ? (key + 9) % 12 : key, s = new Set(); for (let m = 21; m < 109; m++) if (iv.includes((m - root + 120) % 12)) s.add(m); return s; };
+  const hl2 = sym => { P.KB.cls('sc', realScale()); const pcs = sym ? P.chord(sym).map(x => x % 12) : []; P.KB.cls('root', new Set([...Array(88).keys()].map(i => i + 21).filter(m => pcs.includes(m % 12) && realScale().has(m) || pcs.includes(m % 12)))); };
+  hl2(null); $('#fsc').onchange = () => hl2(null); $('#fs').onchange = () => { applyStyle(); hl2(null); };
+  // planowanie podkładu
+  function bar(t, sym, ts, sec, k) {
+    const ch = P.chord(sym, 48), root = ch[0] - 12, d = $('#fd').checked, b = $('#fb').checked, c = $('#fc').checked;
+    const v = (m, tt, du, ve) => voices.push(P.voice(m, tt, du, ve));
+    if (k === 'boogie') { if (b) [0, 4, 7, 9, 10, 9, 7, 4].forEach((o, i) => v(root + o, t + i * sec / 2, sec / 2 * .9, .55)); if (c) [1.5, 3.5].forEach(x => ch.slice(1).forEach(m => v(m + 12, t + x * sec, sec * .4, .3))); }
+    else if (k === 'walc') { if (b) v(root, t, sec * .9, .55); if (c) [1, 2].forEach(x => ch.forEach(m => v(m, t + x * sec, sec * .6, .28))); }
+    else if (k === 'ballada' || k === 'epic') { if (b) v(root, t, sec * ts * .95, .5); if (c) [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => v([ch[0], ch[1], ch[2], ch[1] + 12, ch[2], ch[1], ch[0] + 12, ch[2]][i], t + i * sec / 2, sec, .26)); }
+    else if (k === 'jazz') { if (b) [0, 1, 2, 3].forEach(i => v(root + [0, 4, 7, 9][i] - (i === 3 ? 0 : 0), t + i * sec, sec * .9, .5)); if (c) [[0, .6], [1.5, .4], [3, .4]].forEach(([x, du]) => ch.slice(1).concat(ch[0] + 12).forEach(m => v(m, t + x * sec, du * sec, .25))); }
+    else if (k === 'blues') { if (b) [0, 7, 9, 7].forEach((o, i) => { v(root + o, t + i * sec, sec * .6, .5); v(root + o, t + (i + 2 / 3) * sec, sec * .3, .35); }); if (c) [0, 2].forEach(x => ch.forEach(m => v(m, t + (x + 1) * sec, sec * .5, .25))); }
+    else { if (b) [0, 2.5, 3].forEach((x, i) => v(root + (i === 2 ? 12 : 0), t + x * sec, sec * .5, .5)); if (c) [0, 1, 2, 3].forEach(x => ch.forEach(m => v(m, t + x * sec, sec * .45, .22))); }
+    if (d) for (let i = 0; i < ts * 2; i++) { const tt = t + i * sec / 2; if (k === 'walc') { if (i === 0) P.drum(tt, 'k'); if (i === 2 || i === 4) P.drum(tt, 'h'); continue; }
+      P.drum(tt, 'h'); if (i % 4 === 0) P.drum(tt, 'k'); if (i % 4 === 2) P.drum(tt, 's'); if (k === 'pop' && i === 5) P.drum(tt, 'k'); }
+  }
+  const startB = () => { const c = P.ac(); next = c.currentTime + 0.15; step = 0; const k = $('#fs').value;
+    timer = setInterval(() => { const sec = 60 / +$('#ft').value, ts = style.ts;
+      while (next < c.currentTime + 0.25) { const i = step % style.prog.length, sym = chordOf(style.prog[i]); bar(next, sym, ts, sec, k);
+        const when = next; setTimeout(() => { $('#fch').textContent = plChord(sym); showProg(i); hl2(sym); }, Math.max(0, (when - c.currentTime) * 1000));
+        next += ts * sec; step++; } voices = voices.filter(v => v.end > c.currentTime); }, 50);
+    $('#fgo').textContent = '■ Stop podkładu'; };
+  const stopB = () => { clearInterval(timer); timer = null; voices.forEach(v => P.release(v)); voices = []; $('#fgo').textContent = '▶ Podkład'; $('#fch').textContent = '–'; showProg(); hl2(null); };
+  $('#fgo').onclick = () => timer ? stopB() : startB();
+  addClean(stopB);
+  // pomysły
+  let ii = Math.floor(Math.random() * IDEAS.length); const idea = () => $('#fidea').textContent = IDEAS[ii++ % IDEAS.length]; idea(); $('#fnext').onclick = idea;
+  // nagrywanie
+  listen((t, m, v) => { if (recOn) rec.push([P.now() - recT0, t, m, v]); });
+  $('#frec').onclick = () => { if (!recOn) { rec = []; recOn = true; recT0 = P.now(); $('#frec').textContent = '■ Zakończ nagrywanie'; $('#ffb').textContent = 'Nagrywam…'; }
+    else { recOn = false; $('#frec').textContent = '● Nagrywaj'; $('#fpl').disabled = !rec.length; $('#ffb').textContent = `Nagrano ${rec.filter(r => r[1] === 'down').length} nut.`; } };
+  $('#fpl').onclick = () => { const t0 = P.now() + 0.1, open = new Map();
+    rec.forEach(([t, ty, m, v]) => { if (ty === 'down') open.set(m, [t, v]); else if (open.has(m)) { const [s, ve] = open.get(m); P.voice(m, t0 + s, t - s, ve); open.delete(m); } });
+    open.forEach(([s, ve], m) => P.voice(m, t0 + s, 0.5, ve)); };
+  addClean(() => { recOn = false; });
+  // gra w echo: aplikacja gra 1 takt frazy ze skali, Ty odpowiadasz
+  $('#fcr').onclick = () => { const sc = [...realScale()].filter(m => m >= 60 && m <= 76), sec = 60 / +$('#ft').value; let cur = sc[Math.floor(sc.length / 3)]; const t = P.now() + 0.1, ph = [];
+    [0, .5, 1, 2, 2.5, 3].forEach(x => { if (Math.random() < .25) return; cur = sc[Math.max(0, Math.min(sc.length - 1, sc.indexOf(cur) + rand([-2, -1, 1, 2])))]; ph.push(cur); P.voice(cur, t + x * sec, sec * .45, .8); });
+    $('#ffb').textContent = 'Teraz Ty: powtórz frazę lub odpowiedz własną! (' + ph.map(m => P.name(m, false)).join(' ') + ')'; };
+}
+
+// ---------- nawigacja ----------
+const VIEWS = { start: viewStart, lekcje: viewLessons, cwiczenia: viewEx, utwory: viewSongs, freestyle: viewFree };
+function go(v, arg) { const h = '#' + v + (arg != null ? '-' + arg : ''); if (location.hash !== h) location.hash = h; else route(); }
+function route() {
+  leave(); const h = location.hash.slice(1); let [v, ...rest] = h.split('-'); const arg = rest.length ? rest.join('-') : null;
+  if (!VIEWS[v]) v = 'start';
+  document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+  document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== 'v-' + v);
+  VIEWS[v]($('#v-' + v), arg); scrollTo(0, 0);
+}
+$('#nav').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); };
+$('#oct').onchange = () => route();
+$('#lbl').onchange = e => P.KB.setLabel(e.target.value);
+$('#vol').oninput = e => P.setVol(+e.target.value);
+addEventListener('hashchange', route);
+P.KB.init(); route();
+
+</script>
+</body>
+</html>
