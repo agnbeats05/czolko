@@ -1,6 +1,6 @@
 // Rdzeń: dźwięk, nazwy nut, klawiatura, wejście (mysz/dotyk/klawiatura/MIDI), pięciolinia, parser utworów
 const P = (() => {
-  const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','H'];
+  const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
   const SOLF = ['do','do#','re','re#','mi','fa','fa#','sol','sol#','la','la#','si'];
   const LET = {C:0,D:2,E:4,F:5,G:7,A:9,B:11,H:11};
   const isBlack = m => [1,3,6,8,10].includes(m % 12);
@@ -102,15 +102,19 @@ const P = (() => {
   });
   addEventListener('keyup', e => { const k = e.key.toLowerCase(); const m = pcHeld.get(k); if (m != null) { pcHeld.delete(k); emit('up', m); } });
   // MIDI
+  let midiSt = 'ta przeglądarka nie obsługuje MIDI (użyj Chrome lub Edge na komputerze albo Androidzie)';
   try {
+    if (navigator.requestMIDIAccess) midiSt = 'czekam na zgodę przeglądarki…';
     navigator.requestMIDIAccess && navigator.requestMIDIAccess().then(a => {
+      const upd = () => { midiSt = a.inputs.size ? 'podłączone: ' + [...a.inputs.values()].map(i => i.name).join(', ') : 'MIDI działa, ale nie widzę żadnego urządzenia – podłącz pianino i odśwież stronę'; const e = document.getElementById('midist'); if (e) e.textContent = midiSt; };
+      upd(); a.addEventListener('statechange', upd);
       const bind = () => a.inputs.forEach(i => i.onmidimessage = ev => {
         const [s, n, v] = ev.data, t = s & 0xf0;
         if (t === 0x90 && v > 0) emit('down', n, 0.3 + v / 180); else if (t === 0x80 || (t === 0x90 && v === 0)) emit('up', n);
       });
       bind(); a.onstatechange = bind;
       if (a.inputs.size) document.getElementById('kbinfo').textContent = 'Wykryto klawiaturę MIDI — możesz grać na prawdziwych klawiszach';
-    }).catch(() => {});
+    }).catch(() => { midiSt = 'dostęp do MIDI zablokowany: przeglądarka nie dała zgody albo strona działa w podglądzie (np. na claude.ai) – otwórz plik index.html bezpośrednio w Chrome'; const e = document.getElementById('midist'); if (e) e.textContent = midiSt; });
   } catch (e) {}
 
   // ---------- klawiatura ekranowa ----------
@@ -213,5 +217,5 @@ const P = (() => {
   }
   function parseChords(str) { return str.trim().split(/\s+/).filter(t => t !== '|').map(t => { const [c, d] = t.split(':'); return { sym: c, dur: d ? +d : 4 }; }); }
 
-  return { NAMES, isBlack, name, solf, parseNote, ac, voice, release, click, drum, setVol, on, emit, held, KB, staff, chord, parse, parseChords, freq, now: () => ac().currentTime };
+  return { midiStatus: () => midiSt, NAMES, isBlack, name, solf, parseNote, ac, voice, release, click, drum, setVol, on, emit, held, KB, staff, chord, parse, parseChords, freq, now: () => ac().currentTime };
 })();

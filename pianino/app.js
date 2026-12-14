@@ -2,7 +2,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LV = ['', 'Start', 'Łatwy', 'Średni', 'Średnio-zaawansowany', 'Zaawansowany'];
-const plChord = c => c.replace(/^B(?!b)/, 'H').replace(/^Bb/, 'B');
+const plChord = c => c;
 const ST = (() => { let d = {}; try { d = JSON.parse(localStorage.getItem('pianino') || '{}'); } catch (e) {} d.les ||= {}; d.songs ||= {}; d.ex ||= {}; return d; })();
 const save = () => { try { localStorage.setItem('pianino', JSON.stringify(ST)); } catch (e) {} };
 let cleanup = []; // funkcje sprzątające bieżący widok
@@ -49,8 +49,9 @@ function viewStart(el) {
     <p style="margin-top:16px">Proponowany utwór: <b>${esc(suggest().t)}</b> <span class="lvl">${suggest().l}</span></p>
     <div class="row"><button class="btn y" id="goS">Graj utwór</button><button class="btn alt" id="goF">Freestyle</button></div></div>
     <h3>Jak grać w aplikacji</h3>
-    <ul><li>Klawiatura na dole działa myszką i dotykiem (możesz przesuwać palcem).</li><li>Klawiatura komputera: dolny rząd Z X C V B N M = białe klawisze od C4, S D G H J = czarne; rząd Q W E R T Y U = od C5. Klawisze − i = zmieniają oktawę.</li><li>Najlepiej podłącz prawdziwą klawiaturę MIDI przez USB (Chrome/Edge) – aplikacja wykryje ją sama.</li><li>Niebieski klawisz = co zagrać teraz. Żółte = skala we Freestyle.</li></ul></div>
+    <ul><li>Klawiatura na dole działa myszką i dotykiem (możesz przesuwać palcem).</li><li>Klawiatura komputera: dolny rząd Z X C V B N M = białe klawisze od C4, S D G H J = czarne; rząd Q W E R T Y U = od C5. Klawisze − i = zmieniają oktawę.</li><li><b>Pianino cyfrowe:</b> połącz je z komputerem kablem USB (gniazdo „USB to Host” w pianinie – zwykle kabel USB-B, taki jak do drukarki) lub przez interfejs MIDI, otwórz aplikację w Chrome albo Edge i zezwól na dostęp do MIDI. Pasek nad klawiaturą pokaże „Wykryto klawiaturę MIDI”. Status MIDI: <b id="midist">sprawdzam…</b></li><li>Niebieski klawisz = co zagrać teraz. Żółte = skala we Freestyle.</li></ul></div>
   </div>`;
+  const ms = $('#midist'); if (ms) ms.textContent = P.midiStatus();
   $('#goL').onclick = () => go('lekcje', nextLesson());
   $('#goE').onclick = () => go('cwiczenia', 'read');
   $('#goS').onclick = () => go('utwory', suggest().id);

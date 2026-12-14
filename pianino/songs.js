@@ -41,7 +41,7 @@ const SONGS = [
 {t:'Wiosna (temat)',a:'A. Vivaldi',l:2,bpm:100,ts:4,rh:'C5 E E E | D:.5 C:.5 G:3 | G:.5 F:.5 E E E | D:.5 C:.5 G:3 | G:.5 F:.5 E F:.5 G:.5 F | E D:3',lh:'C:4 C:4 C:4 C:4 C:4 G:4'},
 {t:'Kołysanka',a:'J. Brahms',l:2,bpm:80,ts:3,rh:'E4:.5 E:.5 | G:2 E:.5 E:.5 | G:2 E:.5 G:.5 | C5 B4:1.5 A:.5 | A:2 G | D:.5 E:.5 F:2 | D D:.5 E:.5 F:2 | D:.5 F:.5 B:.5 A:.5 G | B C5:2',lh:'R:1 C:3 C:3 C:3 F:3 G:3 G:3 G:3 G:1 C:2'},
 {t:'Lewa ręka ma melodię',a:'etiuda',l:2,bpm:90,ts:4,rh:'E4+G4:4 | F4+A4:4 | D4+G4:4 | E4+G4:4',ln:'C3 E G E | F A C4 A3 | G B D4 B3 | C3:4',tip:'Prawa trzyma długie dwudźwięki, lewa prowadzi melodię.'},
-{t:'Gama G-dur z fis',a:'etiuda',l:2,bpm:90,ts:4,rh:'G4 A B C5 | D E F#5 G | G F# E D | C B4 A G | G:2 D5:2 | G4:4',lh:'G:4 D:4 C:2 D:2 G:4 G:2 D:2 G:4',tip:'Pierwszy czarny klawisz w gamie: F# (fis).'},
+{t:'Gama G-dur z F#',a:'etiuda',l:2,bpm:90,ts:4,rh:'G4 A B C5 | D E F#5 G | G F# E D | C B4 A G | G:2 D5:2 | G4:4',lh:'G:4 D:4 C:2 D:2 G:4 G:2 D:2 G:4',tip:'Pierwszy czarny klawisz w gamie: F#.'},
 {t:'Pieśń o sztućcach',a:'etiuda',l:2,bpm:100,ts:4,rh:'G4 G E:.5 F:.5 G | A A G:2 | F F D:.5 E:.5 F | G G E:2 | G G E:.5 F:.5 G | A C5 B4:2 | A G F D | C:4',lh:'C:4 F:2 C:2 G:4 C:4 C:4 F:4 G:4 C:4'},
 {t:'Scarborough Fair',a:'angielska ludowa',l:2,bpm:90,ts:3,rh:'D4:2 D | A:2 A | E:1.5 F:.5 E | D:3 | R A C5 | D:2 C | A B G | A:3',lh:'Dm:3 Dm:3 C:3 Dm:3 Dm:3 F:3 G:3 Dm:3',tip:'Pierwszy utwór w tonacji molowej – smutniejsze brzmienie.'},
 {t:'Ulica w deszczu',a:'etiuda',l:2,bpm:84,ts:4,rh:'A4 G E D | E:2 C:2 | D E G A | E:4 | A G E D | E G A:2 | G E D C | A3:4',lh:'Am:4 C:4 G:4 Am:4 Am:4 C:4 G:4 Am:4',tip:'Skala pentatoniczna – świetna do późniejszego freestyle.'},

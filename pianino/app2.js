@@ -9,7 +9,7 @@ const EX = [
  {id:'rhythm',t:'Rytm',d:'Wystukaj wzór rytmiczny razem z metronomem.'},
 ];
 const rand = a => a[Math.floor(Math.random() * a.length)];
-const PCN = ['C','C#','D','D#','E','F','F#','G','G#','A','B','H'];
+const PCN = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const SCALES = {dur:[0,2,4,5,7,9,11],'moll naturalna':[0,2,3,5,7,8,10],'moll harmoniczna':[0,2,3,5,7,8,11],'pentatonika dur':[0,2,4,7,9],'pentatonika moll':[0,3,5,7,10],bluesowa:[0,3,5,6,7,10],dorycka:[0,2,3,5,7,9,10],miksolidyjska:[0,2,4,5,7,9,10]};
 
 function viewEx(el, arg) {
