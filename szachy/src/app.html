@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Szkoła szachów – otwarcia i zadania</title>
+<meta name="claude:search" content="Interaktywna szkoła szachów po polsku: nauka i trening 10 popularnych otwarć białymi i 10 czarnymi z objaśnieniami ruchów, oraz nielimitowane zadania szachowe (taktyka, maty) z rankingiem i podpowiedziami. Zielono-kremowa plansza z przeciąganiem figur.">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#f3efe6,#1b1d22);--card:light-dark(#fff,#262a31);--ink:light-dark(#22252b,#eef0f3);--mute:light-dark(#6b6f78,#9da3ad);
@@ -548,7 +549,12 @@ $('pzLevel').onchange = () => { store.set('pzLevel', $('pzLevel').value); nextPu
 $('pzTheme').onchange = () => { store.set('pzTheme', $('pzTheme').value); nextPuzzle(); };
 $('pzOnline').onchange = () => { store.set('pzOnline', $('pzOnline').checked); nextPuzzle(); };
 $('pzFlip').onclick = () => pzBoard.flip();
-$('pzReset').onclick = () => { if (confirm('Wyzerować ranking i statystyki zadań?')) { PZ.stats = { rating: 1000, solved: 0, failed: 0, streak: 0 }; PZ.seen.clear(); saveStats(); nextPuzzle(); } };
+$('pzReset').onclick = () => {
+  const b = $('pzReset');
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Na pewno? Kliknij ponownie'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Wyzeruj statystyki'; }, 4000); return; }
+  delete b.dataset.sure; b.textContent = 'Wyzeruj statystyki';
+  PZ.stats = { rating: 1000, solved: 0, failed: 0, streak: 0 }; PZ.seen.clear(); saveStats(); nextPuzzle();
+};
 
 function saveStats() {
   store.set('pzStats', PZ.stats); store.set('pzSeen', [...PZ.seen]);
