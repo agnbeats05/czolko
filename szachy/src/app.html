@@ -82,6 +82,10 @@ select{font:15px system-ui,sans-serif;min-height:42px;padding:0 10px;border-radi
 .moves span.m{padding:0 5px;border-radius:5px;cursor:pointer}
 .moves span.m.cur{background:var(--acc);color:#fff}
 .moves span.m.fut{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.vars button{min-height:36px;font-size:14px;font-weight:600;padding:0 10px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.vars button[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:none}
+.vars button .ok{color:var(--acc);margin-left:4px}.vars button[aria-pressed=true] .ok{color:#fff}
 .comment{background:var(--bg);border-radius:10px;padding:10px 12px;min-height:48px}
 .msg{border-radius:10px;padding:10px 12px;font-weight:600;margin:10px 0}
 .msg.ok{background:var(--acc2);color:var(--acc)}
@@ -118,7 +122,7 @@ footer a{color:inherit}
   <section id="opMenu">
     <div class="card">
       <h2 id="opMenuTitle">10 najpopularniejszych otwarć białymi</h2>
-      <p class="small" style="margin:0 0 6px">Wybierz otwarcie. W trybie <b>Nauka</b> przechodzisz linię ruch po ruchu z objaśnieniami, w trybie <b>Trening</b> grasz sam – program odpowiada ruchami przeciwnika i poprawia błędy. Otwarcie jest <b>opanowane</b>, gdy zagrasz je 3 razy bez pomyłki.</p>
+      <p class="small" style="margin:0 0 6px">Wybierz otwarcie. W trybie <b>Nauka</b> przechodzisz linię ruch po ruchu z objaśnieniami, w trybie <b>Trening</b> grasz sam – program odpowiada ruchami przeciwnika i poprawia błędy. Każde otwarcie ma kilka <b>wariantów</b> – różnych odpowiedzi przeciwnika. Otwarcie jest <b>opanowane</b>, gdy każdy wariant zagrasz bez pomyłki.</p>
       <div class="row"><div class="sp" style="min-width:200px"><div class="small" id="opProgressTxt"></div><div class="progress"><i id="opProgressBar"></i></div></div>
       <button id="randomOp">🎲 Losowe otwarcie – trening</button></div>
     </div>
@@ -146,6 +150,8 @@ footer a{color:inherit}
           <h2 id="opName" style="margin-top:12px"></h2>
           <div class="small" id="opEco"></div>
           <p id="opDesc" style="margin:8px 0"></p>
+          <h3 id="opVarsTitle" style="margin:10px 0 4px">Warianty – odpowiedzi przeciwnika</h3>
+          <div class="vars" id="opVars"></div>
           <div id="opMsg" class="msg info hidden"></div>
           <div class="comment" id="opComment"></div>
           <div class="moves" id="opMoves"></div>
@@ -233,6 +239,7 @@ footer a{color:inherit}
 <script src="pieces.js"></script>
 <script src="chess.js"></script>
 <script src="openings.js"></script>
+<script src="variations.js"></script>
 <script src="puzzles.js"></script>
 <script>
 'use strict';
@@ -368,14 +375,25 @@ const parseUci = s => ({ from: s.slice(0, 2), to: s.slice(2, 4), promotion: s[4]
 /* ═════════════ OTWARCIA ═════════════ */
 const OP = {
   list: window.OPENINGS.map(o => {
-    const toks = o.moves.match(/\{[^}]*\}|\S+/g); const moves = [];
-    for (const t of toks) { if (t[0] === '{') { if (moves.length) moves[moves.length - 1].c = t.slice(1, -1).trim(); } else moves.push({ san: t, c: '' }); }
-    // przygotuj pozycje i ruchy w formacie from/to
-    const g = new Chess();
-    for (const m of moves) { const r = g.move(m.san); m.from = r.from; m.to = r.to; m.promotion = r.promotion; m.san = r.san; }
-    return { ...o, line: moves };
+    const fenKey = f => f.split(' ').slice(0, 4).join(' ');
+    const byFen = {};  // komentarze wspólne dla tej samej pozycji (także po transpozycji)
+    const parse = str => {
+      const toks = str.match(/\{[^}]*\}|\S+/g); const moves = [];
+      for (const t of toks) { if (t[0] === '{') { if (moves.length) moves[moves.length - 1].c = t.slice(1, -1).trim(); } else moves.push({ san: t, c: '' }); }
+      const g = new Chess();
+      for (const m of moves) { const r = g.move(m.san); m.from = r.from; m.to = r.to; m.promotion = r.promotion; m.san = r.san; m.fen = fenKey(g.fen()); if (m.c && !byFen[m.fen]) byFen[m.fen] = m.c; }
+      return moves;
+    };
+    const vars = [{ name: 'Linia główna', line: parse(o.moves) }, ...(window.VARIATIONS[o.id] || []).map(v => ({ name: v.name, line: parse(v.moves) }))];
+    const main = vars[0].line;
+    for (const v of vars) {
+      for (const m of v.line) if (!m.c) m.c = byFen[m.fen] || '';
+      v.div = v.line.findIndex((m, i) => !main[i] || main[i].san !== m.san);
+      if (v.div < 0) v.div = v.line.length;
+    }
+    return { ...o, vars, line: main };
   }),
-  side: 'w', cur: null, ply: 0, mode: 'learn', errors: 0, wrongHere: 0, busy: false,
+  side: 'w', cur: null, vi: 0, trainVar: 'random', revealed: true, ply: 0, mode: 'learn', errors: 0, wrongHere: 0, busy: false,
   prog: store.get('openings', {}),
 };
 const board = new Board($('opBoard'), {
@@ -384,22 +402,24 @@ const board = new Board($('opBoard'), {
 });
 
 function opGameAt(ply) { const g = new Chess(); for (let i = 0; i < ply; i++) g.move(OP.cur.line[i].san); return g; }
+function varsDone(o) { const pv = (OP.prog[o.id] || {}).vars || {}; return o.vars.filter(v => pv[v.name] > 0).length; }
+function mastered(o) { return varsDone(o) === o.vars.length; }
 function renderMenu() {
   const side = OP.side, ops = OP.list.filter(o => o.side === side);
   $('opMenuTitle').textContent = '10 najpopularniejszych otwarć ' + (side === 'w' ? 'białymi' : 'czarnymi');
-  const done = ops.filter(o => (OP.prog[o.id]?.clean || 0) >= 3).length;
+  const done = ops.filter(mastered).length;
   $('opProgressTxt').textContent = `Opanowane: ${done} / ${ops.length}`;
   $('opProgressBar').style.width = (done / ops.length * 100) + '%';
   $('opList').innerHTML = ops.map((o, i) => {
-    const p = OP.prog[o.id] || {}; const clean = Math.min(p.clean || 0, 3);
-    const badge = clean >= 3 ? '<span class="badge">✔ Opanowane</span>' : p.runs ? `<span class="badge">Postęp ${clean}/3</span>` : '<span class="badge no">Nowe</span>';
+    const p = OP.prog[o.id] || {}, d = varsDone(o), n = o.vars.length;
+    const badge = d === n ? '<span class="badge">✔ Opanowane</span>' : p.runs ? `<span class="badge">Warianty ${d}/${n}</span>` : `<span class="badge no">Nowe · ${n} wariantów</span>`;
     return `<button class="op" data-id="${o.id}"><b>${i + 1}. ${o.name}</b><span class="small">${o.line.slice(0, 6).map((m, j) => (j % 2 ? '' : (j / 2 + 1) + '.') + plSan(m.san)).join(' ')}…</span>${badge}</button>`;
   }).join('');
 }
 $('opList').addEventListener('click', e => { const b = e.target.closest('.op'); if (b) openOpening(b.dataset.id, 'learn'); });
 $('randomOp').onclick = () => {
   const ops = OP.list.filter(o => o.side === OP.side);
-  const weak = ops.filter(o => (OP.prog[o.id]?.clean || 0) < 3);
+  const weak = ops.filter(o => !mastered(o));
   const pool = weak.length ? weak : ops;
   openOpening(pool[Math.floor(Math.random() * pool.length)].id, 'train');
 };
@@ -411,19 +431,37 @@ function openOpening(id, mode) {
   $('opName').textContent = OP.cur.name; $('opEco').textContent = 'Kod ECO: ' + OP.cur.eco + ' · grasz ' + (OP.cur.side === 'w' ? 'białymi' : 'czarnymi');
   $('opDesc').textContent = plText(OP.cur.desc);
   $('opIdeas').innerHTML = OP.cur.ideas.map(t => `<li>${plText(t)}</li>`).join('');
+  OP.vi = 0; OP.cur.line = OP.cur.vars[0].line; OP.trainVar = 'random';
   setMode(mode);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function setMode(mode) {
-  OP.mode = mode;
+  OP.mode = mode; OP.token = (OP.token || 0) + 1; OP.busy = false;
   $('modeLearn').setAttribute('aria-pressed', mode === 'learn'); $('modeTrain').setAttribute('aria-pressed', mode === 'train');
   $('trainBtns').classList.toggle('hidden', mode !== 'train');
   ['opFirst', 'opPrev', 'opNext', 'opLast'].forEach(b => $(b).classList.toggle('hidden', mode !== 'learn'));
   $('opNextOp').classList.add('hidden');
-  if (mode === 'learn') { OP.ply = 0; showMsg('opMsg', 'info', 'Przechodź przez linię strzałkami ▶ / ◀ (lub klawiszami ← →). Zielona strzałka pokazuje następny ruch.'); learnShow(); }
+  if (mode === 'learn') { OP.cur.line = OP.cur.vars[OP.vi].line; OP.ply = 0; showMsg('opMsg', 'info', 'Przechodź przez linię strzałkami ▶ / ◀ (lub klawiszami ← →). Zielona strzałka pokazuje następny ruch.'); learnShow(); }
   else startTrain();
-  renderStat();
+  renderVars(); renderStat();
 }
+function renderVars() {
+  const pv = (OP.prog[OP.cur.id] || {}).vars || {};
+  const train = OP.mode === 'train';
+  let h = train ? `<button data-v="random" aria-pressed="${OP.trainVar === 'random'}">🎲 Losowy wariant</button>` : '';
+  h += OP.cur.vars.map((v, i) => {
+    const on = train ? OP.trainVar === i : OP.vi === i;
+    return `<button data-v="${i}" aria-pressed="${on}">${plText(v.name)}${pv[v.name] ? '<span class="ok">✔</span>' : ''}</button>`;
+  }).join('');
+  $('opVars').innerHTML = h;
+  $('opVarsTitle').textContent = train ? 'Z jakim wariantem trenujesz?' : `Warianty – odpowiedzi przeciwnika (${OP.cur.vars.length})`;
+}
+$('opVars').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (OP.mode === 'train') { OP.trainVar = b.dataset.v === 'random' ? 'random' : +b.dataset.v; startTrain(); }
+  else { OP.vi = +b.dataset.v; OP.cur.line = OP.cur.vars[OP.vi].line; OP.ply = OP.vi ? OP.cur.vars[OP.vi].div : 0; learnShow(); }
+  renderVars();
+});
 function renderMoves(upto, clickable) {
   const L = OP.cur.line; let h = '';
   L.forEach((m, i) => {
@@ -441,9 +479,11 @@ function learnShow(anim) {
   if (OP.ply < L.length) board.arrows([[L[OP.ply].from, L[OP.ply].to]]);
   renderMoves(OP.ply, true);
   const who = last ? ((OP.ply - 1) % 2 === 0 ? 'Białe' : 'Czarne') : '';
+  const v = OP.cur.vars[OP.vi], divNote = OP.vi && OP.ply - 1 === v.div ? `<span class="badge">↳ ${plText(v.name)}</span><br>` : '';
+  const nextNote = OP.vi && OP.ply === v.div ? '<br><span class="small">Następny ruch (strzałka) to moment, w którym przeciwnik zbacza z linii głównej.</span>' : '';
   $('opComment').innerHTML = !last ? '<b>Pozycja wyjściowa.</b> Kliknij ▶, aby zobaczyć pierwszy ruch.'
-    : `<b>${Math.ceil(OP.ply / 2)}${OP.ply % 2 ? '.' : '…'} ${plSan(last.san)}</b> <span class="small">(${who})</span><br>${plText(last.c) || '<span class="small">Ruch zgodny z teorią.</span>'}`
-    + (OP.ply === L.length ? '<br><br>🏁 <b>Koniec linii.</b> Przełącz na <b>🎯 Trening</b> i zagraj ją z pamięci!' : '');
+    : divNote + `<b>${Math.ceil(OP.ply / 2)}${OP.ply % 2 ? '.' : '…'} ${plSan(last.san)}</b> <span class="small">(${who})</span><br>${plText(last.c) || '<span class="small">Ruch zgodny z teorią.</span>'}`
+    + (OP.ply === L.length ? '<br><br>🏁 <b>Koniec linii.</b> Obejrzyj inne warianty albo przełącz na <b>🎯 Trening</b> i zagraj z pamięci!' : '') + (last ? nextNote : '');
   $('opPrev').disabled = $('opFirst').disabled = OP.ply === 0;
   $('opNext').disabled = $('opLast').disabled = OP.ply === L.length;
 }
@@ -461,10 +501,19 @@ document.addEventListener('keydown', e => {
 });
 
 function showMsg(id, kind, html) { const el = $(id); el.className = 'msg ' + kind; el.innerHTML = html; el.classList.remove('hidden'); }
+function pickTrainVar() {
+  if (OP.trainVar !== 'random') return OP.trainVar;
+  const pv = (OP.prog[OP.cur.id] || {}).vars || {};
+  const min = Math.min(...OP.cur.vars.map(v => pv[v.name] || 0));
+  const pool = OP.cur.vars.map((v, i) => i).filter(i => (pv[OP.cur.vars[i].name] || 0) === min);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
 function startTrain() {
-  OP.ply = 0; OP.errors = 0; OP.wrongHere = 0; OP.busy = false;
+  OP.vi = pickTrainVar(); OP.cur.line = OP.cur.vars[OP.vi].line; OP.revealed = OP.trainVar !== 'random' || OP.vi === 0;
+  OP.token = (OP.token || 0) + 1;
+  OP.ply = 0; OP.errors = 0; OP.wrongHere = 0; OP.busy = false; $('opRestart').textContent = '↺ Od nowa';
   board.set(new Chess());
-  showMsg('opMsg', 'info', `Zagraj linię z pamięci ${OP.cur.side === 'w' ? 'białymi' : 'czarnymi'}. Przeciągnij lub kliknij figurę.`);
+  showMsg('opMsg', 'info', `Zagraj z pamięci ${OP.cur.side === 'w' ? 'białymi' : 'czarnymi'}. ` + (OP.trainVar === 'random' ? 'Przeciwnik wybierze losowy wariant – bądź gotów na niespodzianki!' : `Wariant: <b>${plText(OP.cur.vars[OP.vi].name)}</b>.`));
   $('opComment').innerHTML = '<span class="small">Tutaj pojawi się objaśnienie po każdym Twoim ruchu.</span>';
   renderMoves(0, false);
   $('opNextOp').classList.add('hidden');
@@ -473,11 +522,17 @@ function startTrain() {
 function autoReply() {
   const L = OP.cur.line;
   if (OP.ply >= L.length) return finishTrain();
-  OP.busy = true;
+  OP.busy = true; const tok = OP.token;
   setTimeout(() => {
+    if (tok !== OP.token || OP.mode !== 'train' || L !== OP.cur.line) return;  // trening zrestartowany w międzyczasie
     const m = L[OP.ply]; OP.ply++;
     board.set(opGameAt(OP.ply), { last: m, animate: true });
     renderMoves(OP.ply, false); OP.busy = false;
+    const v = OP.cur.vars[OP.vi];
+    if (OP.vi && OP.ply - 1 === v.div) {
+      showMsg('opMsg', 'info', `↳ Przeciwnik zbacza: <b>${plSan(m.san)}</b> → <b>${plText(v.name)}</b>.`);
+      if (m.c) $('opComment').innerHTML = `<b>${plSan(m.san)}</b> – ${plText(m.c)}`;
+    }
     if (OP.ply >= L.length) finishTrain();
   }, 450);
 }
@@ -512,11 +567,16 @@ $('opHint').onclick = () => {
 $('opRestart').onclick = () => startTrain();
 function finishTrain() {
   const p = OP.prog[OP.cur.id] || { runs: 0, clean: 0 };
-  p.runs++; if (OP.errors === 0) p.clean++;
+  p.vars = p.vars || {};
+  const v = OP.cur.vars[OP.vi], wasM = mastered(OP.cur);
+  p.runs++; if (OP.errors === 0) { p.clean++; p.vars[v.name] = (p.vars[v.name] || 0) + 1; }
   OP.prog[OP.cur.id] = p; store.set('openings', OP.prog);
-  showMsg('opMsg', OP.errors ? 'info' : 'ok', OP.errors
-    ? `🏁 Linia ukończona, błędy/podpowiedzi: ${OP.errors}. Zagraj ją jeszcze raz bez pomyłki!`
-    : `🏆 Bezbłędnie! (${Math.min(p.clean, 3)}/3 do opanowania)` + (p.clean === 3 ? ' – otwarcie OPANOWANE!' : ''));
+  const d = varsDone(OP.cur), n = OP.cur.vars.length;
+  showMsg('opMsg', OP.errors ? 'info' : 'ok', (OP.errors
+    ? `🏁 Ukończone: <b>${plText(v.name)}</b>, błędy/podpowiedzi: ${OP.errors}. Zagraj to jeszcze raz bez pomyłki!`
+    : `🏆 Bezbłędnie! Zaliczone: <b>${plText(v.name)}</b>.`) + ` Opanowane warianty: ${d}/${n}.` + (!wasM && d === n ? ' 🎉 Całe otwarcie OPANOWANE!' : ''));
+  $('opRestart').textContent = '↺ Kolejny wariant';
+  renderVars();
   renderMoves(OP.ply, true);
   $('opNextOp').classList.remove('hidden');
   renderStat();
@@ -527,7 +587,7 @@ $('opNextOp').onclick = () => {
 };
 function renderStat() {
   const p = OP.prog[OP.cur.id];
-  $('opStat').textContent = p ? `Rozegrane treningi: ${p.runs}, bezbłędne: ${p.clean}.` : 'Nie trenowałeś jeszcze tego otwarcia.';
+  $('opStat').textContent = (p ? `Rozegrane treningi: ${p.runs}, bezbłędne: ${p.clean}. ` : 'Nie trenowałeś jeszcze tego otwarcia. ') + `Otwarcie jest opanowane, gdy każdy wariant zagrasz przynajmniej raz bez pomyłki (${varsDone(OP.cur)}/${OP.cur.vars.length}).`;
 }
 
 /* ═════════════ ZADANIA ═════════════ */
